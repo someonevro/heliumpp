@@ -47,7 +47,10 @@ try:
     targets = lambda: ws.call("Target.getTargets")["result"]["targetInfos"]
     side = wait(lambda: next((t for t in targets() if t["url"].startswith("chrome://helium-sidebar")), None))
     s = ws.call("Target.attachToTarget", {"targetId": side["targetId"], "flatten": True})["result"]["sessionId"]
-    ws.call("Runtime.evaluate", {"expression": "document.querySelector('helium-sidebar-app').proxy_.handler.switchWorkspace('w2')"}, s)
+    ev = lambda js: ws.call("Runtime.evaluate", {"expression": js, "returnByValue": True}, s)["result"]["result"].get("value")
+    APP = "document.querySelector('helium-sidebar-app')"
+    wait(lambda: ev("!!%s?.proxy_?.handler" % APP))  # the page loads after the window opens
+    ev(APP + ".proxy_.handler.switchWorkspace('w2')")
     opened = wait(lambda: any(t["url"].endswith("#ws2") for t in targets()), 10)
     check(bool(opened) and b.poll() is None, "switching to a workspace with a non-dict group opens its tab")
 finally:
