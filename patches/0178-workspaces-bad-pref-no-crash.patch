@@ -1,0 +1,25 @@
+--- a/chrome/browser/helium_workspaces/helium_workspaces.cc
++++ b/chrome/browser/helium_workspaces/helium_workspaces.cc
+@@ -58,7 +58,9 @@
+       return;
+     }
+   }
+-  const std::string* first = list.front().GetDict().FindString("id");
++  // A hand-edited or damaged pref may hold a non-dict; GetDict() would crash.
++  const base::DictValue* front = list.front().GetIfDict();
++  const std::string* first = front ? front->FindString("id") : nullptr;
+   prefs->SetString(kActiveWorkspacePref, first ? *first : kDefaultId);
+ }
+ 
+@@ -166,7 +168,10 @@
+       indices.push_back(model->GetIndexOfTab(handle));
+     }
+     const tab_groups::TabGroupId id = model->AddToNewGroup(indices);
+-    const base::DictValue& info = (*groups)[g].GetDict();
++    // A damaged pref entry that is not a dict gets default visuals.
++    const base::DictValue empty;
++    const base::DictValue* entry = (*groups)[g].GetIfDict();
++    const base::DictValue& info = entry ? *entry : empty;
+     const std::string* title = info.FindString("title");
+     model->ChangeTabGroupVisuals(
+         id, tab_groups::TabGroupVisualData(

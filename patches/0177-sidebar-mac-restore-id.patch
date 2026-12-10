@@ -1,0 +1,24 @@
+--- a/chrome/browser/ui/webui/heliumpp_sidebar/sidebar_page_handler.cc
++++ b/chrome/browser/ui/webui/heliumpp_sidebar/sidebar_page_handler.cc
+@@ -10,6 +10,7 @@
+ #include "base/functional/bind.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
++#include "build/build_config.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/browser/helium_privacy_mode/helium_privacy_mode.h"
+ #include "chrome/browser/helium_workspaces/helium_workspaces.h"
+@@ -214,8 +215,13 @@
+       id = IDC_MINIMIZE_WINDOW;
+       break;
+     case mojom::Command::kMaximize:
++#if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_WIN)
+       id = browser_->GetWindow()->IsMaximized() ? IDC_RESTORE_WINDOW
+                                                 : IDC_MAXIMIZE_WINDOW;
++#else
++      // IDC_RESTORE_WINDOW exists only on Linux/Windows; Mac zoom toggles.
++      id = IDC_MAXIMIZE_WINDOW;
++#endif
+       break;
+     case mojom::Command::kClose:
+       id = IDC_CLOSE_WINDOW;
