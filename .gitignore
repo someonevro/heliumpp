@@ -9,3 +9,4 @@ windows-compile/
 *.pub.hex
 *.png
 __pycache__/
+!docs/images/*.png
