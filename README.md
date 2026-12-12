@@ -7,11 +7,11 @@
 <p align="center">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue">
   <img alt="Chromium 156.0.8078.73" src="https://img.shields.io/badge/chromium-156.0.8078.73-4285F4">
-  <img alt="Platform: Linux | Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey">
+  <img alt="Platform: Linux | Windows | macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey">
   <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange">
 </p>
 
-> **Early development.** Linux and Windows (x64) builds exist. The Windows build is brand new: please try it and [report problems](https://github.com/someonevro/heliumpp/issues). Many features are implemented but not yet verified in a real window; see [Status](#status) for what has actually been tested.
+> **Early development.** Linux, Windows (x64) and macOS (Apple Silicon) builds exist. The Windows and macOS builds are new: please try it and [report problems](https://github.com/someonevro/heliumpp/issues). Many features are implemented but not yet verified in a real window; see [Status](#status) for what has actually been tested.
 
 <p align="center">
   <img alt="Helium++ in dark mode: vertical tab sidebar with workspaces Home, Work and Study" src="docs/images/heliumpp-dark.png" width="49%">
@@ -27,7 +27,7 @@ Latest release: **[Helium++ 0.20.2.6 alpha](https://github.com/someonevro/helium
 | --- | --- |
 | **Windows** 10/11 x64 | [heliumpp_0.20.2.6_x64-installer.exe](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_x64-installer.exe) or [portable zip](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_x64-windows.zip) |
 | **Linux** x86_64 | [heliumpp-0.20.2.6-x86_64.AppImage](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp-0.20.2.6-x86_64.AppImage) |
-| **macOS** | Not available yet: the first build is running on GitHub Actions |
+| **macOS** Apple Silicon | [heliumpp_0.20.2.6_arm64-macos.dmg](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_arm64-macos.dmg) (unsigned: right-click the app, choose **Open**) |
 
 **Windows:** run the installer. It installs for your user only, into `%LOCALAPPDATA%\heliumpp`, and keeps its data apart from Helium. Windows SmartScreen shows a warning because the installer does not have a paid code-signing certificate yet (this says nothing about the file being unsafe): click **More info**, then **Run anyway**. It does not update itself yet; download new versions from this page. Windows builds are made on GitHub Actions and have not been run on a real Windows PC by the developer; if something does not work, please [open an issue](https://github.com/someonevro/heliumpp/issues).
 
@@ -81,7 +81,8 @@ Honest summary of what has been demonstrated, not just coded:
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
-| macOS, Android, iOS | **Not started** |
+| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; menu still says "Helium" and the sidebar is not the default yet |
+| Android, iOS | **Not started** |
 | DRM (Widevine) | **Not tested** |
 
 Much of the new UI has only been checked in headless or virtual-display screenshots. Details are in [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
