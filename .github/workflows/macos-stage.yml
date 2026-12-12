@@ -111,7 +111,12 @@ jobs:
           ./github_build.sh '${{ inputs.arch }}' 2>&1 | tee -a github_actions_build_${{ inputs.arch }}.log
       - name: Save the build tree for the next hop
         if: steps.build.outputs.status != 'finished' && !inputs.final
-        run: ./github_prepare_artifacts.sh '${{ inputs.arch }}'
+        run: |
+          # bsdtar's default format drops sub-second mtimes; siso then sees saved outputs as stale and
+          # rebuilds them every hop (upstream hides this with sccache). pax keeps them.
+          sed -i '' 's/tar -C build -c -f - src/tar -C build --format pax -c -f - src/' github_prepare_artifacts.sh
+          grep -q -- '--format pax' github_prepare_artifacts.sh
+          ./github_prepare_artifacts.sh '${{ inputs.arch }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.build.outputs.status != 'finished' && !inputs.final
         with:
