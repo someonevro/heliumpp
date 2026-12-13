@@ -3,7 +3,10 @@ never reads or rewrites an installed Helium's data (same rule as Linux 0064 and 
 
 --- a/chrome/app/theme/chromium/BRANDING
 +++ b/chrome/app/theme/chromium/BRANDING
-@@ -5,6 +5,6 @@
+@@ -3,8 +3,8 @@
+ PRODUCT_FULLNAME=Helium++
+-PRODUCT_SHORTNAME=Helium
++PRODUCT_SHORTNAME=Helium++
  PRODUCT_INSTALLER_FULLNAME=Helium Installer
  PRODUCT_INSTALLER_SHORTNAME=Helium Installer
  COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Helium Authors. All rights reserved.
