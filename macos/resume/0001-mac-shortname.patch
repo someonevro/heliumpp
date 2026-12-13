@@ -1,0 +1,10 @@
+Resume-only patch for macOS CI runs that continue from a tree saved before macos/patches/0001 set
+PRODUCT_SHORTNAME (menu bar name). Full builds get it from macos/patches/0001.
+
+--- a/chrome/app/theme/chromium/BRANDING
++++ b/chrome/app/theme/chromium/BRANDING
+@@ -3,3 +3,3 @@
+ PRODUCT_FULLNAME=Helium++
+-PRODUCT_SHORTNAME=Helium
++PRODUCT_SHORTNAME=Helium++
+ PRODUCT_INSTALLER_FULLNAME=Helium Installer
