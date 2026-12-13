@@ -81,7 +81,7 @@ Honest summary of what has been demonstrated, not just coded:
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
-| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; menu still says "Helium" and the sidebar is not the default yet |
+| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; menu bar name fix ("Helium" to "Helium++") building |
 | Android, iOS | **Not started** |
 | DRM (Widevine) | **Not tested** |
 
