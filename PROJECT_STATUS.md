@@ -19,8 +19,9 @@ Updated 2026-12-12 (session 12: 0.20.2.6 on Linux/Windows/macOS; session 10; ses
   longer CHECK-crash; scripts/test_workspaces_bad_pref.py 3/3). macOS CI hops lost work: bsdtar's default format
   truncates mtimes and siso's .siso_fs_state then sees outputs as stale; macos-stage.yml now packs with
   --format pax (after it: hop 3 skipped 73045 steps, built in 1h45m). README: screenshots (docs/images).
-  NEXT: macOS menu bar says "Helium" (CFBundleName) and the window opens with the classic tab strip, not the web
-  sidebar; fix both. macOS signing/notarization and Intel build not done.
+  macOS menu bar said "Helium": CFBundleName = PRODUCT_SHORTNAME; macos/patches/0001 now sets Helium++
+  (resumed run 49070383983 uses macos/resume/0001-mac-shortname.patch). The classic tab strip in the CI screenshot
+  is only --no-first-run skipping onboarding, which sets the vertical layout for new profiles; not a bug. macOS signing/notarization and Intel build not done.
 
 - SESSION 11 (2026-11-24): Windows CI run 45022012681 failed linking services_network_network_service.dll:
   undefined variations::kClientDataHeader (ungoogled drops its definition; network_context.cc calls the
