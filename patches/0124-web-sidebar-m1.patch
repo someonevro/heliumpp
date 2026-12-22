@@ -1223,8 +1223,8 @@
 +    "sidebar_page_handler.cc",
 +    "sidebar_ui.cc",
 +  ]
-+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
 +  deps = [
++    "//chrome/browser:browser_process",
 +    ":heliumpp_sidebar",
 +    "//chrome/app:command_ids",
 +    "//chrome/browser/profiles",

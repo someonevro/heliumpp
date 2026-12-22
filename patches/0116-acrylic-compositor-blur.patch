@@ -71,19 +71,6 @@
    }
    if (window_title_) {
      window_title_->SetEnabledColor(
---- a/third_party/wayland-protocols/BUILD.gn
-+++ b/third_party/wayland-protocols/BUILD.gn
-@@ -148,6 +148,10 @@
-   sources = [ "unstable/secure-output/secure-output-unstable-v1.xml" ]
- }
- 
-+wayland_protocol("ext_background_effect") {
-+  sources = [ "src/staging/ext-background-effect/ext-background-effect-v1.xml" ]
-+}
-+
- wayland_protocol("single_pixel_buffer") {
-   sources = [ "src/staging/single-pixel-buffer/single-pixel-buffer-v1.xml" ]
- }
 --- a/ui/ozone/platform/wayland/BUILD.gn
 +++ b/ui/ozone/platform/wayland/BUILD.gn
 @@ -70,6 +70,8 @@
@@ -99,7 +86,7 @@
      "//third_party/wayland-protocols:primary_selection_protocol",
      "//third_party/wayland-protocols:relative_pointer_protocol",
      "//third_party/wayland-protocols:single_pixel_buffer",
-+    "//third_party/wayland-protocols:ext_background_effect",
++    "//third_party/wayland-protocols:ext_background_effect_protocol",
      "//third_party/wayland-protocols:tablet_protocol",
      "//third_party/wayland-protocols:text_input_protocol",
      "//third_party/wayland-protocols:viewporter_protocol",
