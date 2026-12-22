@@ -1,0 +1,13 @@
+--- a/chrome/browser/password_manager/chrome_password_manager_client.cc
++++ b/chrome/browser/password_manager/chrome_password_manager_client.cc
+@@ -1175,6 +1175,10 @@
+ }
+ 
+ bool ChromePasswordManagerClient::IsOffTheRecord() const {
++  // Helium++: isolated tabs count as off the record, so the HIBP password check sends nothing from them.
++  if (helium_privacy_mode::IsIsolatedWebContents(web_contents())) {
++    return true;
++  }
+   return web_contents()->GetBrowserContext()->IsOffTheRecord();
+ }
+ 

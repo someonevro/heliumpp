@@ -23,8 +23,11 @@ sign() { # <appimage> <base-url>
   ver="$(basename "$f" | grep -oE '[0-9]+(\.[0-9]+){3}')"; sha="$(sha256sum "$f" | cut -d' ' -f1)"; size="$(stat -c %s "$f")"
   printf 'heliumpp-update-v1\n%s\n%s\n%s\n' "$ver" "$sha" "$size" > "$t/msg"
   sig="$(openssl pkeyutl -sign -rawin -inkey "$root/scripts/test_update_signing.pem" -in "$t/msg" | od -An -v -tx1 | tr -d " \n")"
-  printf '{"version":"%s","url":"%s/%s","sha256":"%s","size":%s,"signature":"%s"}\n' \
-    "$ver" "${2%/}" "$(basename "$f")" "$sha" "$size" "$sig" > "$(dirname "$f")/latest.json"
+  now="${ISSUED:-$(date +%s)}"
+  printf 'heliumpp-update-v2\n%s\n%s\n%s\n%s\n' "$ver" "$sha" "$size" "$now" > "$t/msg"
+  sig2="$(openssl pkeyutl -sign -rawin -inkey "$root/scripts/test_update_signing.pem" -in "$t/msg" | od -An -v -tx1 | tr -d " \n")"
+  printf '{"version":"%s","url":"%s/%s","sha256":"%s","size":%s,"signature":"%s","issued":%s,"signature2":"%s"}\n' \
+    "$ver" "${2%/}" "$(basename "$f")" "$sha" "$size" "$sig" "$now" "$sig2" > "$(dirname "$f")/latest.json"
 }
 run() { # name, expect "replaced"|"unchanged"
   head -c 3000000 /dev/urandom > "$t/www/$IMG"
@@ -43,7 +46,9 @@ run() { # name, expect "replaced"|"unchanged"
   [ $r = PASS ] || fail=1; echo "$r $1 (expected $2)"
 }
 IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE= run newer replaced
-IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE="sed -i 's/\"signature\":\"../\"signature\":\"00/' $t/www/latest.json" run badsig unchanged
+IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE="sed -i 's/\"signature2\":\"../\"signature2\":\"00/' $t/www/latest.json" run badsig unchanged
+IMG=heliumpp-9.0.0.0-x86_64.AppImage ISSUED=$(( $(date +%s) - 90*86400 )) MUTATE= run expired-replay unchanged
+IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE="sed -i 's/\"issued\":[0-9]*/\"issued\":1/' $t/www/latest.json" run issued-not-signed unchanged
 IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE="echo x >> $t/www/$IMG" run tampered-file unchanged
 IMG=heliumpp-9.0.0.0-x86_64.AppImage MUTATE="printf X | dd of=$t/www/$IMG bs=1 count=1 conv=notrunc 2>/dev/null" run tampered-same-size unchanged
 IMG=heliumpp-0.0.0.1-x86_64.AppImage MUTATE= run older unchanged

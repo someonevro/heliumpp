@@ -1,0 +1,12 @@
+--- a/chrome/browser/ui/webui/help/helium_appimage_updater.cc
++++ b/chrome/browser/ui/webui/help/helium_appimage_updater.cc
+@@ -238,7 +238,8 @@
+   }
+ 
+   // Redirects (GitHub sends downloads to its CDN) must stay https/localhost: no downgrade to plain http.
+-  void OnRedirect(const net::RedirectInfo& info,
++  void OnRedirect(const GURL& /*url_before_redirect*/,
++                  const net::RedirectInfo& info,
+                   const network::mojom::URLResponseHead&,
+                   std::vector<std::string>*) {
+     if (!IsAllowedUrl(info.new_url)) {

@@ -169,3 +169,7 @@
 0176-version-0.20.2.6.patch
 0177-sidebar-mac-restore-id.patch
 0178-workspaces-bad-pref-no-crash.patch
+0179-updater-signed-expiry-redirects.patch
+0180-isolated-no-hibp.patch
+0181-version-0.20.2.7.patch
+0182-updater-redirect-callback-signature.patch

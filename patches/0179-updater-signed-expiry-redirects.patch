@@ -1,0 +1,101 @@
+--- a/chrome/browser/ui/webui/help/helium_appimage_updater.cc
++++ b/chrome/browser/ui/webui/help/helium_appimage_updater.cc
+@@ -36,9 +36,11 @@
+ #include "crypto/hash.h"
+ #include "net/base/url_util.h"
+ #include "net/traffic_annotation/network_traffic_annotation.h"
++#include "net/url_request/redirect_info.h"
+ #include "services/network/public/cpp/resource_request.h"
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ #include "services/network/public/cpp/simple_url_loader.h"
++#include "services/network/public/mojom/url_response_head.mojom.h"
+ #include "third_party/boringssl/src/include/openssl/curve25519.h"
+ #include "url/gurl.h"
+ 
+@@ -90,6 +92,9 @@
+ }
+ 
+ // https only; plain http is allowed for localhost so tests can run a local server.
++// A signed manifest older than this is refused (replay of an old release). Re-run release_sign.sh to refresh.
++constexpr base::TimeDelta kMaxManifestAge = base::Days(60);
++
+ bool IsAllowedUrl(const GURL& url) {
+   return url.is_valid() &&
+          (url.SchemeIs("https") ||
+@@ -202,6 +207,8 @@
+             setting: "None; only runs from an AppImage."
+             policy_exception_justification: "Not implemented."
+           })"));
++    loader_->SetOnRedirectCallback(base::BindRepeating(
++        &HeliumAppImageUpdater::OnRedirect, weak_factory_.GetWeakPtr()));
+     loader_->DownloadToString(
+         g_browser_process->shared_url_loader_factory().get(),
+         base::BindOnce(&HeliumAppImageUpdater::OnManifest,
+@@ -230,6 +237,18 @@
+     callback_.Run(status, progress, false, false, version_, size_, message);
+   }
+ 
++  // Redirects (GitHub sends downloads to its CDN) must stay https/localhost: no downgrade to plain http.
++  void OnRedirect(const net::RedirectInfo& info,
++                  const network::mojom::URLResponseHead&,
++                  std::vector<std::string>*) {
++    if (!IsAllowedUrl(info.new_url)) {
++      base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++          FROM_HERE, base::BindOnce(&HeliumAppImageUpdater::Fail,
++                                    weak_factory_.GetWeakPtr(),
++                                    "the server redirected to an unsafe address."));
++    }
++  }
++
+   void Done() {
+     busy_ = g_update_running = false;
+     loader_.reset();
+@@ -256,14 +275,22 @@
+       return Fail("the update information is malformed.");
+     }
+ 
+-    // The signature covers version, sha256 and size. The url is not signed: the file is checked
+-    // against the signed sha256 below.
++    // "signature" (v1: version, sha256, size) is only for older clients that still check it. This client
++    // needs "signature2", which also covers "issued": an old signed manifest cannot be replayed later.
++    // The url is not signed: the file is checked against the signed sha256 below.
+     int64_t size_bytes = static_cast<int64_t>(*size);
++    const std::string* sig2 = dict->FindString("signature2");
++    std::optional<double> issued = dict->FindDouble("issued");
++    if (!sig2 || !issued) {
++      return Fail("the update information is outdated.");
++    }
++    int64_t issued_secs = static_cast<int64_t>(*issued);
+     std::string signed_text = base::StrCat(
+-        {"heliumpp-update-v1\n", *version, "\n", *sha, "\n",
+-         base::NumberToString(size_bytes), "\n"});
++        {"heliumpp-update-v2\n", *version, "\n", *sha, "\n",
++         base::NumberToString(size_bytes), "\n",
++         base::NumberToString(issued_secs), "\n"});
+     std::vector<uint8_t> sig_bytes;
+-    if (!base::HexStringToBytes(*sig, &sig_bytes) || sig_bytes.size() != 64 ||
++    if (!base::HexStringToBytes(*sig2, &sig_bytes) || sig_bytes.size() != 64 ||
+         !ED25519_verify(reinterpret_cast<const uint8_t*>(signed_text.data()),
+                         signed_text.size(), sig_bytes.data(),
+                         base::CommandLine::ForCurrentProcess()->HasSwitch(
+@@ -272,6 +299,11 @@
+                             : kUpdatePublicKey.data())) {
+       return Fail("the update signature is not valid.");
+     }
++    base::TimeDelta age =
++        base::Time::Now() - base::Time::FromSecondsSinceUnixEpoch(issued_secs);
++    if (age > kMaxManifestAge || age < -base::Days(2)) {
++      return Fail("the update information has expired.");
++    }
+ 
+     base::Version latest(*version);
+     base::Version current{std::string(version_info::GetHeliumVersionNumber())};
+@@ -314,6 +346,8 @@
+             setting: "None; only runs from an AppImage."
+             policy_exception_justification: "Not implemented."
+           })"));
++    loader_->SetOnRedirectCallback(base::BindRepeating(
++        &HeliumAppImageUpdater::OnRedirect, weak_factory_.GetWeakPtr()));
+     loader_->SetOnDownloadProgressCallback(base::BindRepeating(
+         &HeliumAppImageUpdater::OnProgress, weak_factory_.GetWeakPtr()));
+     loader_->DownloadToFile(

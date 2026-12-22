@@ -10,6 +10,15 @@ Updated 2026-12-12 (session 12: 0.20.2.6 on Linux/Windows/macOS; session 10; ses
 **Next (user's list):** (1) isolated mode: fix/test the about:blank popup hole, block or redirect downloads, password manager, clipboard write; (2) item 4 general speed outside performance mode (measure first); (3) restyle: horizontal layout, menus/popups, Settings and onboarding pages; (4) wallpaper image behind the new tab page and privacy chip (dropped: weather, tracker counter unless uBO stats readable); (5) red hover tint on window close; (6) DNS: visual check and a real-use test; (7) update CLAUDE.md (still says six presets; the product uses three modes) and ARCHITECTURE.md/PLATFORM_SUPPORT.md with this session's decisions; (8) run the series on a pristine tree.
 **User preferences seen this session:** wants to review changes before big edits when asked ("show me what changes"); wants honest "not verified" notes; decides between options quickly (picked option 1 even with the URL-hiding trade-off, later reverted it); likes the new tab page and drop-down window bar; wants the browser to stop looking like stock Helium.
 
+- SESSION 13 (2026-12-22): security pass, version 0.20.2.7 (0181). 0179+0182: updater needs a signed issue time
+  ("issued" + "signature2", v2 text), refuses manifests older than 60 days, refuses redirects to non-https;
+  0180: isolated tabs count as off the record, so the HIBP check sends nothing from them. test_update.sh 11/11 PASS
+  incl. new expired-replay and issued-not-signed cases; test_isolated_tabs, test_isolated_downloads PASS. HIBP isolated
+  case has no test. TODO: scripts/release_sign.sh must also write "issued" + "signature2" (hook blocked Claude from
+  editing it) before any release, or 0.20.2.7 clients reject the manifest. Not done: Chromium is 156.0.8078.73, stable
+  is 159.0.8154.112 and upstream Helium is 0.23.4 (big rebase, own decision); update fetch has no privacy-level opt-out.
+  No release made; Windows/macOS 0.20.2.7 not built.
+
 - SESSION 12 (2026-12-10..12): 0.20.2.6 RELEASED on all three desktops (owner approved), v0.20.2.6-alpha = Latest.
   Linux AppImage sha256 5104910d...f263 (160594424 bytes), latest.json signed by owner, verified against
   kUpdatePublicKey; test_update PASS. Windows run 48573894951 (installer 3620d232...664a, zip f579face...a8d2).
