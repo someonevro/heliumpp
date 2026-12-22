@@ -1,6 +1,6 @@
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -551,9 +551,9 @@
+@@ -544,9 +544,9 @@
  
    override connectedCallback() {
      super.connectedCallback();
@@ -10,10 +10,10 @@
 +    this.refreshPrivacyMode_();
 +    document.addEventListener('visibilitychange', this.refreshPrivacyMode_);
 +    window.addEventListener('focus', this.refreshPrivacyMode_);
-     realboxCanShowSecondarySideMediaQueryList.addEventListener(
-         'change', this.onRealboxCanShowSecondarySideChanged_);
- 
-@@ -655,6 +655,8 @@
+     if (!this.enableThreadsRail_) {
+       realboxCanShowSecondarySideMediaQueryList.addEventListener(
+           'change', this.onRealboxCanShowSecondarySideChanged_);
+@@ -649,6 +649,8 @@
  
    override disconnectedCallback() {
      super.disconnectedCallback();
@@ -21,8 +21,8 @@
 +    window.removeEventListener('focus', this.refreshPrivacyMode_);
      realboxCanShowSecondarySideMediaQueryList.removeEventListener(
          'change', this.onRealboxCanShowSecondarySideChanged_);
- 
-@@ -1468,6 +1470,15 @@
+     this.rhsWrapperResizeObserver_?.disconnect();
+@@ -1544,6 +1546,15 @@
      window.location.href = target;
    }
  

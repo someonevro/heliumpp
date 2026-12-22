@@ -1,19 +1,21 @@
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -1,4 +1,8 @@
- <div id="content">
-+  <div id="greeting">
-+    <h1>${this.greeting_()}</h1>
-+    <div class="sub">Where to today?</div>
-+  </div>
-   ${this.lazyRender_ ? html`
-     ${this.shortcutsEnabled_ ? html`
-       <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
+@@ -5,6 +5,10 @@
+       <slot name="backgroundImage"></slot>
+     </div>
+     <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
++      <div id="greeting">
++        <h1>${this.greeting_()}</h1>
++        <div class="sub">Where to today?</div>
++      </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
+           <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -563,3 +563,36 @@
-     -webkit-mask-image: url(icons/link.svg);
-   }
+@@ -609,3 +609,36 @@
+ :host(:not([show-background-image_])) #rhsContent {
+   background-color: var(--color-new-tab-page-background);
  }
 +
 +/* Browser-specific look: calm centred greeting, glow tinted by the theme accent. */
@@ -50,7 +52,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -1430,6 +1430,13 @@
+@@ -1506,6 +1506,13 @@
          (!!this.theme_.backgroundImage || !this.theme_.isGm3);
    }
  

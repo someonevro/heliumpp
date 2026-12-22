@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-@@ -111,6 +111,7 @@
+@@ -41,6 +41,7 @@
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
  #include "components/search/ntp_features.h"
@@ -8,10 +8,11 @@
  #include "components/search_engines/template_url_service.h"
  #include "components/signin/public/identity_manager/accounts_in_cookie_jar_info.h"
  #include "components/signin/public/identity_manager/identity_manager.h"
-@@ -224,6 +225,19 @@
+@@ -108,6 +109,20 @@
+   GURL google_base_url = GURL(TemplateURLServiceFactory::GetForProfile(profile)
+                                   ->search_terms_data()
                                    .GoogleBaseURLValue());
-   source->AddString("googleBaseUrl", google_base_url.spec());
- 
++
 +  // Default search engine URL with a placeholder, used by the greeting page's
 +  // search field. Empty when no default search engine is set.
 +  std::string search_url_template;
@@ -25,26 +26,26 @@
 +  }
 +  source->AddString("defaultSearchUrlTemplate", search_url_template);
 +
-   GURL threads_url = google_base_url.Resolve("/search");
-   threads_url = net::AppendQueryParameter(threads_url, "udm", kAIMDisplayMode);
-   threads_url = net::AppendQueryParameter(
+   source->OverrideContentSecurityPolicy(
+       network::mojom::CSPDirectiveName::ChildSrc,
+       base::StringPrintf("child-src https: %s %s %s %s;",
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -2,6 +2,11 @@
-   <div id="greeting">
-     <h1>${this.greeting_()}</h1>
-     <div class="sub">Where to today?</div>
-+    <form id="searchForm" @submit="${this.onSearchSubmit_}">
-+      <input id="searchInput" type="text" autocomplete="off" autofocus
-+          spellcheck="false"
-+          placeholder="Search privately or enter address">
-+    </form>
-   </div>
-   ${this.lazyRender_ ? html`
-     ${this.shortcutsEnabled_ ? html`
+@@ -8,6 +8,11 @@
+       <div id="greeting">
+         <h1>${this.greeting_()}</h1>
+         <div class="sub">Where to today?</div>
++        <form id="searchForm" @submit="${this.onSearchSubmit_}">
++          <input id="searchInput" type="text" autocomplete="off" autofocus
++              spellcheck="false"
++              placeholder="Search privately or enter address">
++        </form>
+       </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -596,3 +596,32 @@
+@@ -642,3 +642,32 @@
    font-size: clamp(16px, 1.8vw, 22px);
    color: var(--color-new-tab-page-secondary-foreground);
  }
@@ -79,7 +80,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -1430,6 +1430,32 @@
+@@ -1506,6 +1506,32 @@
          (!!this.theme_.backgroundImage || !this.theme_.isGm3);
    }
  

@@ -118,7 +118,7 @@
    // Called when a module the given id is dismissed.
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
-@@ -127,6 +127,8 @@
+@@ -132,6 +132,8 @@
    // new_tab_page::mojom::PageHandler:
    void SetMostVisitedSettings(ntp_tiles::TileType type, bool visible) override;
    void GetMostVisitedSettings(GetMostVisitedSettingsCallback callback) override;
@@ -129,7 +129,7 @@
                        SetPrivacyModeCallback callback) override;
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
-@@ -633,6 +633,15 @@
+@@ -650,6 +650,15 @@
    std::move(callback).Run(type, visible);
  }
  
@@ -147,29 +147,29 @@
  }
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -16,6 +16,19 @@
-         </button>`)}
-     </div>
-     <div id="privacyNote">${this.privacyNote_()}</div>
-+    <div id="performanceRow">
-+      <button id="performanceSwitch" role="switch"
-+          aria-checked="${this.performanceMode_}"
-+          aria-label="Performance mode"
-+          ?data-on="${this.performanceMode_}"
-+          @click="${this.onPerformanceClick_}">
-+        <span class="knob"></span>
-+      </button>
-+      <div>
-+        <div class="title">Performance mode</div>
-+        <div class="desc">${this.performanceNote_()}</div>
-+      </div>
-+    </div>
-   </div>
-   ${this.lazyRender_ ? html`
-     ${this.shortcutsEnabled_ ? html`
+@@ -22,6 +22,19 @@
+             </button>`)}
+         </div>
+         <div id="privacyNote">${this.privacyNote_()}</div>
++        <div id="performanceRow">
++          <button id="performanceSwitch" role="switch"
++              aria-checked="${this.performanceMode_}"
++              aria-label="Performance mode"
++              ?data-on="${this.performanceMode_}"
++              @click="${this.onPerformanceClick_}">
++            <span class="knob"></span>
++          </button>
++          <div>
++            <div class="title">Performance mode</div>
++            <div class="desc">${this.performanceNote_()}</div>
++          </div>
++        </div>
+       </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -674,3 +674,54 @@
+@@ -720,3 +720,54 @@
    margin-inline-start: 8px;
    opacity: 0.85;
  }
@@ -226,7 +226,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -243,6 +243,7 @@
+@@ -220,6 +220,7 @@
  
        realboxShown_: {type: Boolean},
        privacyMode_: {type: String},
@@ -234,7 +234,7 @@
        privacyRestart_: {type: Boolean},
  
        /**
-@@ -395,6 +396,7 @@
+@@ -383,6 +384,7 @@
    protected accessor singleColoredLogo_: boolean = false;
    protected accessor realboxShown_: boolean = false;
    protected accessor privacyMode_: string = '';
@@ -242,7 +242,7 @@
    protected accessor privacyRestart_: boolean = false;
    protected readonly privacyModes_ = [
      {id: 'usability', label: 'Low'},
-@@ -1477,8 +1479,22 @@
+@@ -1553,8 +1555,22 @@
        this.privacyMode_ = mode;
        this.privacyRestart_ = false;
      });

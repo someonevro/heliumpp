@@ -13,7 +13,7 @@
    // Called when a module the given id is dismissed.
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
-@@ -127,6 +127,9 @@
+@@ -132,6 +132,9 @@
    // new_tab_page::mojom::PageHandler:
    void SetMostVisitedSettings(ntp_tiles::TileType type, bool visible) override;
    void GetMostVisitedSettings(GetMostVisitedSettingsCallback callback) override;
@@ -22,10 +22,10 @@
 +                      SetPrivacyModeCallback callback) override;
    void GetDoodle(GetDoodleCallback callback) override;
    void OnDismissModule(const std::string& module_id) override;
-   void OnRestoreModule(const std::string& module_id) override;
+   void SetModulesVisible(bool visible) override;
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
-@@ -48,6 +48,7 @@
+@@ -49,6 +49,7 @@
  #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
  #include "chrome/browser/optimization_guide/optimization_guide_keyed_service.h"
  #include "chrome/browser/optimization_guide/optimization_guide_keyed_service_factory.h"
@@ -33,7 +33,7 @@
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/search/background/ntp_custom_background_service.h"
  #include "chrome/browser/search/background/ntp_custom_background_service_factory.h"
-@@ -632,6 +633,19 @@
+@@ -649,6 +650,19 @@
    std::move(callback).Run(type, visible);
  }
  
@@ -55,25 +55,25 @@
        base::FeatureList::IsEnabled(ntp_features::kNtpAnimatedDoodles) &&
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -7,6 +7,15 @@
-           spellcheck="false"
-           placeholder="Search privately or enter address">
-     </form>
-+    <div id="privacySwitch" role="radiogroup" aria-label="Privacy level">
-+      ${this.privacyModes_.map(m => html`
-+        <button role="radio" aria-checked="${this.privacyMode_ === m.id}"
-+            ?data-selected="${this.privacyMode_ === m.id}"
-+            data-mode="${m.id}" @click="${this.onPrivacyModeClick_}">
-+          ${m.label}
-+        </button>`)}
-+    </div>
-+    <div id="privacyNote">${this.privacyNote_()}</div>
-   </div>
-   ${this.lazyRender_ ? html`
-     ${this.shortcutsEnabled_ ? html`
+@@ -13,6 +13,15 @@
+               spellcheck="false"
+               placeholder="Search privately or enter address">
+         </form>
++        <div id="privacySwitch" role="radiogroup" aria-label="Privacy level">
++          ${this.privacyModes_.map(m => html`
++            <button role="radio" aria-checked="${this.privacyMode_ === m.id}"
++                ?data-selected="${this.privacyMode_ === m.id}"
++                data-mode="${m.id}" @click="${this.onPrivacyModeClick_}">
++              ${m.label}
++            </button>`)}
++        </div>
++        <div id="privacyNote">${this.privacyNote_()}</div>
+       </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -628,3 +628,42 @@
+@@ -674,3 +674,42 @@
    box-shadow: inset 0 0 0 1.5px var(--color-new-tab-page-focus-ring),
                0 0 0 4px color-mix(in oklab, var(--color-new-tab-page-focus-ring) 25%, transparent);
  }
@@ -118,7 +118,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -242,6 +242,8 @@
+@@ -219,6 +219,8 @@
        singleColoredLogo_: {type: Boolean},
  
        realboxShown_: {type: Boolean},
@@ -127,8 +127,8 @@
  
        /**
         * Whether the composebox has been opened at least once.
-@@ -392,6 +394,13 @@
-   protected accessor logoColor_: SkColor|null = null;
+@@ -380,6 +382,13 @@
+   private accessor logoColor_: SkColor|null = null;
    protected accessor singleColoredLogo_: boolean = false;
    protected accessor realboxShown_: boolean = false;
 +  protected accessor privacyMode_: string = '';
@@ -138,20 +138,20 @@
 +    {id: 'medium', label: 'Medium'},
 +    {id: 'maximum', label: 'High'},
 +  ];
-   protected accessor wasComposeboxOpened_: boolean = false;
+   private accessor wasComposeboxOpened_: boolean = false;
    protected accessor showLensUploadDialog_: boolean = false;
    protected accessor showComposebox_: boolean = false;
-@@ -542,6 +551,9 @@
+@@ -535,6 +544,9 @@
  
    override connectedCallback() {
      super.connectedCallback();
 +    this.pageHandler_.getPrivacyMode().then(({mode}) => {
 +      this.privacyMode_ = mode;
 +    });
-     realboxCanShowSecondarySideMediaQueryList.addEventListener(
-         'change', this.onRealboxCanShowSecondarySideChanged_);
- 
-@@ -1456,6 +1468,33 @@
+     if (!this.enableThreadsRail_) {
+       realboxCanShowSecondarySideMediaQueryList.addEventListener(
+           'change', this.onRealboxCanShowSecondarySideChanged_);
+@@ -1532,6 +1544,33 @@
      window.location.href = target;
    }
  
