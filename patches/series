@@ -149,12 +149,10 @@
 0159-sidebar-window-drag.patch
 0160-sidebar-drag-band.patch
 0161-isolated-clipboard-no-history.patch
-0162-windows-canvas-noise-unsafe-buffers.patch
 0163-isolated-browser-copies-no-history.patch
 0164-sidebar-arrow-keys.patch
 0165-sidebar-tab-menu.patch
 0166-sidebar-drag-drop.patch
-0167-windows-noise-token-dtor.patch
 0168-windows-inline-virtual-bodies.patch
 0169-windows-css-backtick.patch
 0170-sidebar-dnd-gaps.patch
