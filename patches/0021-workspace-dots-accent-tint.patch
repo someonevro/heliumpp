@@ -1,6 +1,6 @@
---- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-@@ -521,6 +521,11 @@
+--- a/chrome/browser/ui/color/helium_chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/helium_chrome_color_mixer.cc
+@@ -27,6 +27,11 @@
    mixer[ui::kColorFrameInactive] = {ui::kColorFrameActive};
    if (!dark_mode) {
      mixer[ui::kColorFrameActive] = {ui::kColorSysBase};
@@ -10,14 +10,12 @@
 +    mixer[ui::kColorFrameActive] =
 +        ui::AlphaBlend(ui::kColorSysPrimary, ui::kColorSysHeader, 0x28);
    }
+   mixer[kColorToolbar] = {dark_mode ? ui::kColorFrameActive
+                                     : ui::kColorSysBase};
+@@ -49,9 +54,11 @@
+       location_bar_alpha);
  
-   // Toolbar colors.
---- a/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
-@@ -33,9 +33,11 @@
-   ui::ColorMixer& mixer = provider->AddMixer();
-   mixer[kColorDetachedTabBackgroundActiveFrameActive] = {
-       dark_mode ? ui::kColorSysSurfaceVariant : ui::kColorSysBase};
+   // Tabs.
 -  mixer[kColorTabBackgroundActiveFrameActive] = {kColorLocationBarBackground};
 -  mixer[kColorTabBackgroundActiveFrameInactive] = {
 -      kColorLocationBarBackground};
@@ -26,9 +24,9 @@
 +      ui::kColorSysPrimary, kColorLocationBarBackground, 0x38);
 +  mixer[kColorTabBackgroundActiveFrameInactive] = ui::AlphaBlend(
 +      ui::kColorSysPrimary, kColorLocationBarBackground, 0x38);
- 
    mixer[kColorTabBackgroundInactiveFrameActive] = ui::SetAlpha(
        kColorTabBackgroundActiveFrameActive, SK_AlphaTRANSPARENT);
+   mixer[kColorTabBackgroundInactiveFrameInactive] = ui::SetAlpha(
 --- a/chrome/browser/ui/views/tabs/vertical/workspace_switcher.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/workspace_switcher.cc
 @@ -3,27 +3,73 @@

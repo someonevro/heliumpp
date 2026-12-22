@@ -1,16 +1,16 @@
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -87,6 +87,9 @@
+@@ -92,6 +92,9 @@
  
  constexpr int kZenModeVTSPadding = 8;
  
 +// Gap around the page card when vertical tabs are active.
 +constexpr int kContentsCardGap = 8;
 +
- struct ZenModeLayoutState {
-   bool enabled = false;
+ struct ZenModeLayoutState : ZenModeState {
    bool floating_vertical_tab_strip = false;
-@@ -1440,11 +1443,18 @@
+   int vertical_tab_strip_padding = 0;
+@@ -1572,11 +1575,18 @@
      content_right =
          std::min(content_right, browser_params.visual_client_area.right());
    }
@@ -32,7 +32,7 @@
 +      layout.AddChild(views().multi_contents_view, contents_bounds);
  
    // Maybe expand and clip the web contents to avoid issues during animation.
-   if (features::UseSidePanelFlyoverAnimation()) {
+   if (browser_animations::GetPanelAnimationType() ==
 --- a/chrome/browser/ui/views/helium/frame_corner_radius.cc
 +++ b/chrome/browser/ui/views/helium/frame_corner_radius.cc
 @@ -8,7 +8,7 @@
