@@ -1,6 +1,6 @@
 --- a/chrome/browser/download/chrome_download_manager_delegate.cc
 +++ b/chrome/browser/download/chrome_download_manager_delegate.cc
-@@ -855,8 +855,7 @@
+@@ -879,8 +879,7 @@
      download::DownloadTargetCallback* callback) {
    // Isolated tabs keep nothing on disk, but a download would land in the real
    // Downloads folder, so it is blocked (shows as "Blocked" in Downloads).
@@ -12,7 +12,7 @@
          download::DOWNLOAD_INTERRUPT_REASON_FILE_BLOCKED;
 --- a/chrome/browser/download/download_history.cc
 +++ b/chrome/browser/download/download_history.cc
-@@ -541,8 +541,7 @@
+@@ -743,8 +743,7 @@
             *item)) ||
        item->IsTemporary() ||
        // Isolated tabs: not even the (blocked) download's URL goes to disk.
@@ -225,7 +225,7 @@
 +#include "content/public/browser/site_instance.h"
 +#include "content/public/browser/storage_partition.h"
 +#include "content/public/browser/storage_partition_config.h"
- #include "third_party/blink/public/mojom/manifest/manifest.mojom.h"
+ #include "third_party/blink/public/common/manifest/manifest.h"
  #include "ui/gfx/image/image.h"
  
 @@ -137,7 +140,14 @@
@@ -246,7 +246,7 @@
  void ContentFaviconDriver::OnFaviconUpdated(
 --- a/components/password_manager/core/browser/password_manager.cc
 +++ b/components/password_manager/core/browser/password_manager.cc
-@@ -1337,7 +1337,11 @@
+@@ -1338,7 +1338,11 @@
      return nullptr;
    }
  

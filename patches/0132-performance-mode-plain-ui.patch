@@ -37,7 +37,7 @@
      const r = slot.getBoundingClientRect();
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -590,6 +590,11 @@
+@@ -636,6 +636,11 @@
    position: absolute;
  }
  
@@ -57,10 +57,10 @@
 +    style="${this.wallStyle_()}"></div>
  <div id="content" ?data-reduced="${this.performanceMode_}"
      data-tone="${this.wallTone_()}">
-   <div id="hero">
+   <div id="rhsWrapper">
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -1536,9 +1536,10 @@
+@@ -1612,9 +1612,10 @@
      }
    }
  
@@ -75,7 +75,7 @@
    }
 --- a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
-@@ -95,6 +95,11 @@
+@@ -97,6 +97,11 @@
        prefs::kHeliumNativeFrameMaterials,
        base::BindRepeating(&BrowserDesktopWindowTreeHostLinux::UpdateFrameHints,
                            base::Unretained(this)));
@@ -89,7 +89,7 @@
  BrowserDesktopWindowTreeHostLinux::~BrowserDesktopWindowTreeHostLinux() {
 --- a/chrome/browser/ui/views/frame/browser_widget.cc
 +++ b/chrome/browser/ui/views/frame/browser_widget.cc
-@@ -233,6 +233,10 @@
+@@ -243,6 +243,10 @@
    acrylic_pref_registrar_.Add(
        prefs::kHeliumNativeFrameMaterials,
        base::BindRepeating(&BrowserWidget::ThemeChanged, base::Unretained(this)));
@@ -97,9 +97,9 @@
 +  acrylic_pref_registrar_.Add(
 +      "helium.performance_mode",
 +      base::BindRepeating(&BrowserWidget::ThemeChanged, base::Unretained(this)));
-   SelectNativeTheme();
- #else
-   SetNativeTheme(ui::NativeTheme::GetInstanceForNativeUi());
+   if (!base::FeatureList::IsEnabled(
+           views::features::kSkipRedundantSetNativeThemeUpdate)) {
+     SelectNativeTheme();
 --- a/chrome/browser/ui/views/helium/native_frame_materials.cc
 +++ b/chrome/browser/ui/views/helium/native_frame_materials.cc
 @@ -27,9 +27,12 @@
@@ -113,6 +113,6 @@
 -         profile->GetPrefs()->GetBoolean(prefs::kHeliumNativeFrameMaterials);
 +         profile->GetPrefs()->GetBoolean(prefs::kHeliumNativeFrameMaterials) &&
 +         !profile->GetPrefs()->GetBoolean("helium.performance_mode");
- #else
-   return false;
- #endif
+ }
+ 
+ bool ShouldUseNativeFrameMaterials(const BrowserWindowInterface* browser) {
