@@ -261,7 +261,7 @@
  
 +// KWin's blur on X11; other window managers ignore the property.
 +void X11Window::SetBlurRegion(std::optional<std::vector<gfx::Rect>> region_px) {
-+  auto atom = x11::GetAtom("_KDE_NET_WM_BLUR_BEHIND_REGION");
++  auto atom = connection_->GetAtom("_KDE_NET_WM_BLUR_BEHIND_REGION");
 +  if (!region_px) {
 +    connection_->DeleteProperty(xwindow_, atom);
 +    return;
