@@ -10,6 +10,22 @@ Updated 2026-12-12 (session 12: 0.20.2.6 on Linux/Windows/macOS; session 10; ses
 **Next (user's list):** (1) isolated mode: fix/test the about:blank popup hole, block or redirect downloads, password manager, clipboard write; (2) item 4 general speed outside performance mode (measure first); (3) restyle: horizontal layout, menus/popups, Settings and onboarding pages; (4) wallpaper image behind the new tab page and privacy chip (dropped: weather, tracker counter unless uBO stats readable); (5) red hover tint on window close; (6) DNS: visual check and a real-use test; (7) update CLAUDE.md (still says six presets; the product uses three modes) and ARCHITECTURE.md/PLATFORM_SUPPORT.md with this session's decisions; (8) run the series on a pristine tree.
 **User preferences seen this session:** wants to review changes before big edits when asked ("show me what changes"); wants honest "not verified" notes; decides between options quickly (picked option 1 even with the URL-hiding trade-off, later reverted it); likes the new tab page and drop-down window bar; wants the browser to stop looking like stock Helium.
 
+- SESSION 13b (2026-12-22): CHROMIUM 159 REBASE (owner said go), branch `chromium-159` (main stays the 0.20.2.7 / Chromium 156 line).
+  Base: Helium 0.23.4 (helium-chromium e90dedf, helium-linux 0.23.4.1) in research/helium-chromium-159 + helium-linux-159
+  (git worktrees). Tools: scripts/prepare_source159.sh <dest> (dry-runs each patch first, stops at the first that fails),
+  scripts/step159.sh [finish] (start refresh of the failing patch, show rejects; finish rewrites it), retarget159.sh (patch
+  target file moved), amend159.py (same edit in both trees + the patch), rebrand_names.py (0058 as a regex: reproduces all
+  2235 old lines), scripts/compile.sh now takes SRC=src159/src. Trees: build/pristine159 (diffs), build/src159 (compile).
+  RESULT: all 166 patches apply (was 182). Dropped as obsolete (upstream did it): 0157 sync vault, 0162 canvas unsafe buffers,
+  0167 noise token dtor, 0168 inline virtual bodies; clipboard "secret" hint hunk of 0161 (Chromium has it now); six version
+  patches -> one 0113-version-0.23.4.2 (our next version = 0.23.4.2). Moved code: colour mixers -> helium_chrome_color_mixer.cc,
+  NTP html/ts restructured, tab_helpers.cc -> tabs/tab_features.cc, pinned layout -> pinned_tab_container_view_vertical_layout.cc,
+  our isolated/focus sources now listed in chrome/browser/BUILD.gn. Upstream Helium 0.23 has its own "containers"/"isolated
+  window" feature (IDC_NEW_ISOLATED_WINDOW): different names, but check for behaviour overlap. NOT done: compile (running:
+  build/compile-159.log, 84758 steps, -j 8), any test, args.gn is upstream flags + ours with chrome_pgo_phase=0 (no PGO profile
+  fetched), Windows/macOS CI pins still 0.20.2.1, README/release. Replay check of the whole series on a fresh tree not run
+  after the last amends. Isolated-tab wipe/clipboard/sidebar tests must all be rerun on the 159 binary.
+
 - SESSION 13 (2026-12-22): security pass, version 0.20.2.7 (0181). 0179+0182: updater needs a signed issue time
   ("issued" + "signature2", v2 text), refuses manifests older than 60 days, refuses redirects to non-https;
   0180: isolated tabs count as off the record, so the HIBP check sends nothing from them. test_update.sh 11/11 PASS
