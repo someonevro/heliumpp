@@ -1,4 +1,4 @@
---- a/chrome/browser/helium_aliases/helium_aliases.h
+--- /dev/null
 +++ b/chrome/browser/helium_aliases/helium_aliases.h
 @@ -0,0 +1,28 @@
 +// Throwaway email addresses from addy.io: "Insert throwaway email" in the
@@ -29,7 +29,7 @@
 +}  // namespace helium_aliases
 +
 +#endif  // CHROME_BROWSER_HELIUM_ALIASES_HELIUM_ALIASES_H_
---- a/chrome/browser/helium_aliases/helium_aliases.cc
+--- /dev/null
 +++ b/chrome/browser/helium_aliases/helium_aliases.cc
 @@ -0,0 +1,242 @@
 +#include "chrome/browser/helium_aliases/helium_aliases.h"
@@ -276,7 +276,7 @@
 +}  // namespace helium_aliases
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -337,6 +337,7 @@
+@@ -338,6 +338,7 @@
  #define IDC_CONTENT_CONTEXT_ADD_LINK_TO_READING_LIST 50112
  #define IDC_CONTENT_CONTEXT_OPENLINK_ISOLATED 50113
  #define IDC_CONTENT_CONTEXT_COPYCLEANLINK 50114
@@ -294,23 +294,23 @@
  #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
  
  #include <stddef.h>
-@@ -672,13 +673,14 @@
-        {IDC_CONTENT_CONTEXT_CONTEXTUAL_TASKS_SUBMENU, 171},
-        {IDC_CONTENT_CONTEXT_FORCE_PASTE, 172},
-        {IDC_CONTENT_CONTEXT_COPYCLEANLINK, 173},
-+       {IDC_CONTENT_CONTEXT_INSERT_ALIAS, 174},
+@@ -714,13 +715,14 @@
+        {IDC_CONTENT_CONTEXT_FORCE_PASTE, 175},
+        {IDC_CONTENT_CONTEXT_SYSTEM_TRANSLATE, 176},
+        {IDC_CONTENT_CONTEXT_COPYCLEANLINK, 177},
++       {IDC_CONTENT_CONTEXT_INSERT_ALIAS, 178},
         // To add new items:
         //   - Add one more line above this comment block, using the UMA value
         //     from the line below this comment block.
         //   - Increment the UMA value in that latter line.
         //   - Add the new item to the RenderViewContextMenuItem enum in
         //     tools/metrics/histograms/metadata/ui/enums.xml.
--       {kUmaMaxValueKey, 174}});
-+       {kUmaMaxValueKey, 175}});
+-       {kUmaMaxValueKey, 178}});
++       {kUmaMaxValueKey, 179}});
    // LINT.ThenChange(//tools/metrics/histograms/metadata/ui/enums.xml:RenderViewContextMenuItem)
  
    // LINT.IfChange(ContextMenuOptionDesktop)
-@@ -3096,6 +3098,12 @@
+@@ -3278,6 +3280,12 @@
    }
    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_FORCE_PASTE,
                                    IDS_FORCE_PASTE);
@@ -323,7 +323,7 @@
  
  #if BUILDFLAG(IS_CHROMEOS)
    // Insert a submenu of clipboard history descriptors.
-@@ -3512,6 +3520,9 @@
+@@ -3705,6 +3713,9 @@
      case IDC_CONTENT_CONTEXT_COPYCLEANLINK:
        return params_.link_url.is_valid();
  
@@ -331,9 +331,9 @@
 +      return true;
 +
      case IDC_CONTENT_CONTEXT_ADD_LINK_TO_READING_LIST:
-       return params_.link_url.is_valid();
- 
-@@ -3913,6 +3924,10 @@
+       return GetLoadedReadingListModelForUrl(browser_context_,
+                                              params_.link_url) != nullptr;
+@@ -4116,6 +4127,10 @@
        WriteURLToClipboard(StripTrackingParams(params_.link_url), id);
        break;
  
@@ -343,10 +343,10 @@
 +
      case IDC_CONTENT_CONTEXT_ADD_LINK_TO_READING_LIST: {
        ReadingListModel* model =
-           ReadingListModelFactory::GetForBrowserContext(browser_context_);
+           GetLoadedReadingListModelForUrl(browser_context_, params_.link_url);
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -864,6 +864,8 @@
+@@ -1046,6 +1046,8 @@
      "font_family_cache.cc",
      "font_family_cache.h",
      "global_features.cc",
@@ -357,7 +357,7 @@
      "helium_focus/helium_focus.cc",
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -38,6 +38,7 @@
+@@ -41,6 +41,7 @@
  #include "chrome/browser/glic/glic_pref_names.h"
  #include "chrome/browser/glic/suggestions/contextual_cueing_prefs.h"
  #include "chrome/browser/gpu/gpu_mode_manager.h"
@@ -365,7 +365,7 @@
  #include "chrome/browser/helium_focus/helium_focus.h"
  #include "chrome/browser/helium_privacy_mode/helium_privacy_mode.h"
  #include "chrome/browser/helium_theme/helium_theme.h"
-@@ -1860,6 +1861,7 @@
+@@ -2118,6 +2119,7 @@
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
    // User prefs. Please keep this list alphabetized.

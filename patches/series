@@ -103,7 +103,7 @@
 0110-theme-stamp-windows.patch
 0111-tab-delegate-windows-name.patch
 0112-crash-version-no-base-link.patch
-0113-version-0.20.2.2.patch
+0113-version-0.23.4.2.patch
 0114-chromium-156-sidebar-children.patch
 0115-wallpaper-live-desktop-all-des.patch
 0116-acrylic-compositor-blur.patch
@@ -130,7 +130,6 @@
 0137-sidebar-isolated-marker.patch
 0138-isolated-blank-partition.patch
 0139-windows-page-clicks.patch
-0140-version-0.20.2.3.patch
 0141-windows-hide-native-caption-buttons.patch
 0142-web-sidebar-placeholder-when-focused.patch
 0143-acrylic-back.patch
@@ -146,7 +145,6 @@
 0153-look-settings.patch
 0154-sidebar-zephium-spaces-footer.patch
 0155-windows-installer-figtree.patch
-0156-version-0.20.2.4.patch
 0157-sync-vault-out-of-line-state.patch
 0158-variations-no-urlrequest-header.patch
 0159-sidebar-window-drag.patch
@@ -163,13 +161,10 @@
 0170-sidebar-dnd-gaps.patch
 0171-gpu-retry-probed-render-node.patch
 0172-x86-64-v3-build-option.patch
-0173-version-0.20.2.5.patch
 0174-gpu-render-node-retry-sticks.patch
 0175-isolated-copy-url-no-history.patch
-0176-version-0.20.2.6.patch
 0177-sidebar-mac-restore-id.patch
 0178-workspaces-bad-pref-no-crash.patch
 0179-updater-signed-expiry-redirects.patch
 0180-isolated-no-hibp.patch
-0181-version-0.20.2.7.patch
 0182-updater-redirect-callback-signature.patch
