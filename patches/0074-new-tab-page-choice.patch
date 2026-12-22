@@ -51,10 +51,10 @@
              // then we mark consent (having seen the page) as true
 --- a/components/helium_onboarding/src/lib/browser/prefs.ts
 +++ b/components/helium_onboarding/src/lib/browser/prefs.ts
-@@ -11,6 +11,7 @@
-     'services.spellcheck_files': boolean,
-     'services.browser_updates': boolean,
+@@ -13,6 +13,7 @@
      'services.ublock_assets': boolean,
+     'services.connectivity_check': boolean,
+     'services.web_push': boolean,
 +    'ntp.bonjourr': boolean,
  };
  
@@ -222,7 +222,7 @@
 +</style>
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -118,6 +118,11 @@
+@@ -70,6 +70,11 @@
          label="$i18n{roundedFrame}">
      </settings-toggle-button>
      <settings-toggle-button class="hr"
@@ -244,7 +244,7 @@
  #include "chrome/browser/autofill/generated_find_and_fill_with_gemini_pref.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browser_process_platform_part.h"
-@@ -331,6 +332,8 @@
+@@ -333,6 +334,8 @@
        settings_api::PrefType::kBoolean;
    (*s_allowlist)[::prefs::kHeliumRoundedFrame] =
        settings_api::PrefType::kBoolean;

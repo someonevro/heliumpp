@@ -1,6 +1,6 @@
 --- a/chrome/browser/chrome_browser_main_linux.cc
 +++ b/chrome/browser/chrome_browser_main_linux.cc
-@@ -15,7 +15,16 @@
+@@ -16,7 +16,15 @@
  #include "base/task/single_thread_task_runner.h"
  #include "base/task/thread_pool.h"
  #include "build/build_config.h"
@@ -11,22 +11,21 @@
 +#include "chrome/browser/notifications/notification_display_service.h"
 +#include "chrome/browser/notifications/notification_display_service_factory.h"
 +#include "chrome/browser/profiles/profile.h"
-+#include "chrome/browser/profiles/profile_manager.h"
 +#include "chrome/browser/upgrade_detector/build_state.h"
 +#include "chrome/browser/upgrade_detector/build_state_observer.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
  #include "chrome/common/chrome_features.h"
  #include "components/password_manager/core/browser/password_manager_switches.h"
- #include "content/public/browser/browser_thread.h"
-@@ -23,6 +32,8 @@
- #include "ui/base/l10n/l10n_util.h"
- 
- #if BUILDFLAG(IS_LINUX)
+@@ -31,6 +39,8 @@
+ #include "chrome/browser/profiles/profile_manager.h"
+ #include "chrome/browser/shell_integration_linux.h"
+ #include "chrome/browser/ui/ui_features.h"
 +#include "ui/message_center/public/cpp/notification.h"
 +#include "ui/message_center/public/cpp/notification_delegate.h"
  #include "ui/ozone/public/ozone_platform.h"
  #if BUILDFLAG(USE_DBUS)
  #include "components/dbus/thread_linux/dbus_thread_linux.h"
-@@ -75,8 +86,57 @@
+@@ -97,8 +107,57 @@
    ChromeBrowserMainPartsPosix::PostCreateMainMessageLoop();
  }
  
@@ -84,7 +83,7 @@
    ChromeBrowserMainPartsPosix::PostMainMessageLoopRun();
    ui::OzonePlatform::GetInstance()->PostMainMessageLoopRun();
  }
-@@ -100,6 +160,7 @@
+@@ -136,6 +195,7 @@
  
  #if BUILDFLAG(USE_DBUS) && !BUILDFLAG(IS_CHROMEOS)
  void ChromeBrowserMainPartsLinux::PostBrowserStart() {

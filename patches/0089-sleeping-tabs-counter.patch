@@ -11,7 +11,7 @@
    // Called when a module the given id is dismissed.
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h
-@@ -129,6 +129,7 @@
+@@ -134,6 +134,7 @@
    void GetMostVisitedSettings(GetMostVisitedSettingsCallback callback) override;
    void GetPerformanceMode(GetPerformanceModeCallback callback) override;
    void SetPerformanceMode(bool enabled) override;
@@ -21,7 +21,7 @@
                        SetPrivacyModeCallback callback) override;
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
-@@ -57,6 +57,9 @@
+@@ -59,6 +59,9 @@
  #include "chrome/browser/themes/theme_properties.h"
  #include "chrome/browser/ui/actions/chrome_action_id.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -31,7 +31,7 @@
  #include "chrome/browser/ui/color/chrome_color_id.h"
  #include "chrome/browser/ui/hats/hats_service.h"
  #include "chrome/browser/ui/hats/hats_service_factory.h"
-@@ -642,6 +645,30 @@
+@@ -659,6 +662,30 @@
    helium_privacy_mode::SetPerformanceMode(profile_, enabled);
  }
  
@@ -64,7 +64,7 @@
  }
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -244,6 +244,7 @@
+@@ -221,6 +221,7 @@
        realboxShown_: {type: Boolean},
        privacyMode_: {type: String},
        performanceMode_: {type: Boolean},
@@ -72,7 +72,7 @@
        privacyRestart_: {type: Boolean},
  
        /**
-@@ -397,6 +398,7 @@
+@@ -385,6 +386,7 @@
    protected accessor realboxShown_: boolean = false;
    protected accessor privacyMode_: string = '';
    protected accessor performanceMode_: boolean = false;
@@ -80,7 +80,7 @@
    protected accessor privacyRestart_: boolean = false;
    protected readonly privacyModes_ = [
      {id: 'usability', label: 'Usability'},
-@@ -1482,6 +1484,9 @@
+@@ -1558,6 +1560,9 @@
      this.pageHandler_.getPerformanceMode().then(({enabled}) => {
        this.performanceMode_ = enabled;
      });
@@ -90,7 +90,7 @@
    };
  
    protected onPerformanceClick_() {
-@@ -1495,6 +1500,18 @@
+@@ -1571,6 +1576,18 @@
          'Off: normal behavior.';
    }
  
@@ -111,12 +111,12 @@
      this.pageHandler_.setPrivacyMode(mode).then(
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -27,6 +27,8 @@
-       <div>
-         <div class="title">Performance mode</div>
-         <div class="desc">${this.performanceNote_()}</div>
-+        ${this.sleepingNote_() ? html`
-+          <div class="desc" id="sleepingNote">${this.sleepingNote_()}</div>` : ''}
+@@ -33,6 +33,8 @@
+           <div>
+             <div class="title">Performance mode</div>
+             <div class="desc">${this.performanceNote_()}</div>
++            ${this.sleepingNote_() ? html`
++              <div class="desc" id="sleepingNote">${this.sleepingNote_()}</div>` : ''}
+           </div>
+         </div>
        </div>
-     </div>
-   </div>

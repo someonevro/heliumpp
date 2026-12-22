@@ -1,9 +1,9 @@
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.h
-@@ -464,6 +464,9 @@
+@@ -445,6 +445,9 @@
+   // |location_bar_| is guaranteed to exist. These pointers are owned by the
    // view hierarchy.
    raw_ptr<ToolbarButton> vertical_tabs_collapse_button_ = nullptr;
-   raw_ptr<ToolbarButton> contextual_tasks_button_ = nullptr;
 +  // Index of the location bar among the toolbar children, restored after it was
 +  // moved into the sidebar.
 +  size_t location_bar_child_index_ = 0;

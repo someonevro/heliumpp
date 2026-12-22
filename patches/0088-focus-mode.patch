@@ -1,4 +1,4 @@
---- a/chrome/browser/helium_focus/helium_focus.h
+--- /dev/null
 +++ b/chrome/browser/helium_focus/helium_focus.h
 @@ -0,0 +1,39 @@
 +// Focus mode: per-site switch (page info bubble) that hides feeds, Shorts and
@@ -40,7 +40,7 @@
 +}  // namespace helium_focus
 +
 +#endif  // CHROME_BROWSER_HELIUM_FOCUS_HELIUM_FOCUS_H_
---- a/chrome/browser/helium_focus/helium_focus.cc
+--- /dev/null
 +++ b/chrome/browser/helium_focus/helium_focus.cc
 @@ -0,0 +1,141 @@
 +#include "chrome/browser/helium_focus/helium_focus.h"
@@ -186,7 +186,7 @@
 +}  // namespace helium_focus
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -862,6 +862,8 @@
+@@ -1046,6 +1046,8 @@
      "font_family_cache.cc",
      "font_family_cache.h",
      "global_features.cc",
@@ -197,7 +197,7 @@
      "helium_privacy_mode/helium_privacy_mode.cc",
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -38,6 +38,7 @@
+@@ -41,6 +41,7 @@
  #include "chrome/browser/glic/glic_pref_names.h"
  #include "chrome/browser/glic/suggestions/contextual_cueing_prefs.h"
  #include "chrome/browser/gpu/gpu_mode_manager.h"
@@ -205,7 +205,7 @@
  #include "chrome/browser/helium_privacy_mode/helium_privacy_mode.h"
  #include "chrome/browser/helium_theme/helium_theme.h"
  #include "chrome/browser/helium_workspaces/helium_workspaces.h"
-@@ -1751,6 +1752,7 @@
+@@ -2117,6 +2118,7 @@
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
    // User prefs. Please keep this list alphabetized.
@@ -213,24 +213,24 @@
    helium_privacy_mode::RegisterProfilePrefs(registry);
    helium_theme::RegisterProfilePrefs(registry);
    helium_workspaces::RegisterProfilePrefs(registry);
---- a/chrome/browser/ui/tab_helpers.cc
-+++ b/chrome/browser/ui/tab_helpers.cc
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
 @@ -3,6 +3,7 @@
  // found in the LICENSE file.
  
- #include "chrome/browser/ui/tab_helpers.h"
+ #include "chrome/browser/ui/tabs/public/tab_features.h"
 +#include "chrome/browser/helium_focus/helium_focus.h"
  #include "chrome/browser/ui/helium_isolated/helium_isolated_tabs.h"
  
- #include <cstdint>
-@@ -321,6 +322,7 @@
-   }
-   // Tabs opened from an isolated tab share its private storage area.
-   helium_isolated::MaybeAttachWiper(web_contents);
-+  helium_focus::AttachTabHelper(web_contents);
+ #include <stdint.h>
+@@ -436,6 +437,7 @@
  
-   // Mark as adopted.
-   web_contents->SetUserData(&kTabContentsAttachedTabHelpersUserDataKey,
+   // Tabs opened from an isolated tab share its private storage area.
+   helium_isolated::MaybeAttachWiper(tab.GetContents());
++  helium_focus::AttachTabHelper(tab.GetContents());
+ 
+   tab_subscriptions_.push_back(
+       tab.RegisterWillDiscardContents(base::BindRepeating(
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
 @@ -23,6 +23,7 @@
@@ -241,7 +241,7 @@
  #include "chrome/browser/history/history_service_factory.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/dialogs/browser_dialogs.h"
-@@ -357,6 +358,37 @@
+@@ -359,6 +360,37 @@
          views::style::STYLE_BODY_3_MEDIUM, kColorPageInfoForeground);
    }
  
