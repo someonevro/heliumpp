@@ -312,20 +312,27 @@
  // Saturation- and lightness-weighted average color of |bitmap|, or nullopt for
  // images with no meaningful color (grayscale, nearly black or white).
  std::optional<SkColor> DominantColor(const SkBitmap& bitmap);
---- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-@@ -2,8 +2,6 @@
- // Use of this source code is governed by a BSD-style license that can be
- // found in the LICENSE file.
+--- a/chrome/browser/ui/color/helium_chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/helium_chrome_color_mixer.cc
+@@ -4,7 +4,6 @@
+ 
+ #include "chrome/browser/ui/color/helium_chrome_color_mixer.h"
  
 -#include "chrome/browser/helium_theme/helium_theme.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
+ #include "third_party/skia/include/core/SkColor.h"
+@@ -14,7 +13,6 @@
+ #include "ui/color/color_provider_key.h"
+ #include "ui/color/color_recipe.h"
+ #include "ui/color/color_transform.h"
 -#include "ui/gfx/color_utils.h"
- #include "chrome/browser/ui/color/material_chrome_color_mixer.h"
  
- #include "base/feature_list.h"
-@@ -521,22 +519,8 @@
+ namespace {
  
-   // Custom themes retain their frame colors because they skip these overrides.
+@@ -27,32 +25,14 @@
+                            bool dark_mode) {
+   // Frame and toolbar.
    mixer[ui::kColorFrameInactive] = {ui::kColorFrameActive};
 -  // The frame (sidebar and the gap around the page) follows the desktop
 -  // theme's background when there is one and it matches the color mode;
@@ -345,12 +352,8 @@
 -    mixer[ui::kColorFrameActive] =
 -        ui::AlphaBlend(ui::kColorSysPrimary, ui::kColorSysHeader, 0x28);
    }
- 
-   // Toolbar colors.
-@@ -553,13 +537,9 @@
-       {ui::kColorSysStateDisabled}, {kColorToolbar})};
-   mixer[kColorToolbarButtonIconPressed] = {kColorToolbarButtonIconHovered};
-   mixer[kColorToolbarButtonText] = {ui::kColorSysOnSurfaceSecondary};
+   mixer[kColorToolbar] = {dark_mode ? ui::kColorFrameActive
+                                     : ui::kColorSysBase};
 -  if (dark_mode) {
 -    // The page card's outline carries the theme accent.
 -    mixer[kColorToolbarContentAreaSeparator] =
@@ -361,15 +364,13 @@
 +  mixer[kColorToolbarContentAreaSeparator] = {
 +      dark_mode ? ui::kColorSysStateHoverOnSubtle
 +                : ui::kColorSysSurfaceVariant};
-   mixer[kColorToolbarFeaturePromoHighlight] = {ui::kColorSysPrimary};
-   mixer[kColorToolbarIconContainerBorder] = {ui::kColorSysNeutralOutline};
-   mixer[kColorToolbarInkDropHover] = {ui::kColorSysStateHoverOnSubtle};
---- a/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
-@@ -33,11 +33,9 @@
-   ui::ColorMixer& mixer = provider->AddMixer();
-   mixer[kColorDetachedTabBackgroundActiveFrameActive] = {
-       dark_mode ? ui::kColorSysSurfaceVariant : ui::kColorSysBase};
+   const auto toolbar_separator_bg = dark_mode
+                                         ? ui::ColorTransform(ui::kColorSysBase)
+                                         : ui::ColorTransform(kColorToolbar);
+@@ -69,11 +49,9 @@
+       location_bar_alpha);
+ 
+   // Tabs.
 -  // The selected tab pill carries a hint of the theme accent.
 -  mixer[kColorTabBackgroundActiveFrameActive] = ui::AlphaBlend(
 -      ui::kColorSysPrimary, kColorLocationBarBackground, 0x38);
@@ -378,9 +379,9 @@
 +  mixer[kColorTabBackgroundActiveFrameActive] = {kColorLocationBarBackground};
 +  mixer[kColorTabBackgroundActiveFrameInactive] = {
 +      kColorLocationBarBackground};
- 
    mixer[kColorTabBackgroundInactiveFrameActive] = ui::SetAlpha(
        kColorTabBackgroundActiveFrameActive, SK_AlphaTRANSPARENT);
+   mixer[kColorTabBackgroundInactiveFrameInactive] = ui::SetAlpha(
 --- a/chrome/browser/ui/views/frame/themed_background.cc
 +++ b/chrome/browser/ui/views/frame/themed_background.cc
 @@ -6,7 +6,6 @@
@@ -446,7 +447,7 @@
  std::optional<SkColor> ThemedBackground::GetBackgroundColor(
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -65,12 +65,7 @@
+@@ -69,12 +69,7 @@
  #include "ui/compositor/layer.h"
  #include "ui/display/screen.h"
  #include "ui/events/event.h"
@@ -459,8 +460,8 @@
  #include "ui/views/background.h"
  #include "ui/views/controls/button/label_button.h"
  #include "ui/views/controls/focus_ring.h"
-@@ -811,21 +806,6 @@
-       gfx::Insets::TLBR(top_padding, 0, padding, 0));
+@@ -958,21 +953,6 @@
+   InvalidateLayout();
  }
  
 -// The sidebar is lit from the top by the theme accent, fading toward the
@@ -483,11 +484,11 @@
    const int horizontal_padding =
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-@@ -98,7 +98,6 @@
+@@ -107,7 +107,6 @@
  
    // views::View:
    void AddedToWidget() override;
 -  void OnPaintBackground(gfx::Canvas* canvas) override;
    void RemovedFromWidget() override;
    void Layout(PassKey) override;
-   views::View* GetDefaultFocusableChild() override;
+   gfx::Size GetMinimumSize() const override;

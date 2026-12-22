@@ -1,30 +1,32 @@
---- a/chrome/browser/ui/views/tabs/common/pinned_tab_container_view.cc
-+++ b/chrome/browser/ui/views/tabs/common/pinned_tab_container_view.cc
-@@ -413,16 +413,19 @@
+--- a/chrome/browser/ui/views/tabs/common/pinned_tab_container_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/pinned_tab_container_view_vertical_layout.cc
+@@ -90,15 +90,19 @@
  
      // When we are in collapsed state, only one child should be shown per row.
      // During collapse animation and other cases, fit as many as possible.
 +    // Essentials are tiles: at most four per row.
 +    constexpr int kMaxTilesPerRow = 4;
      children_on_row =
-         tabs::IsVerticalTabsExpandOnHoverFeatureEnabled() &&
-                 collapse_state ==
-                     tabs::VerticalTabStripCollapseState::kCollapsed
+         collapse_state == tabs::VerticalTabStripCollapseState::kCollapsed
              ? 1
--            : std::min(
--                  children_on_row,
--                  static_cast<int>(std::floor((available_width - child_width) /
+-            : std::min(children_on_row,
+-                       static_cast<int>(
+-                           std::floor((available_width - child_width) /
+-                                      (child_width +
+-                                       PinnedTabContainerView::kTabPadding)) +
+-                           1));
 +            : std::max(
 +                  1, std::min({children_on_row, kMaxTilesPerRow,
 +                               static_cast<int>(
 +                                   std::floor((available_width - child_width) /
-                                               (child_width + kTabPadding)) +
--                                   1));
++                                              (child_width +
++                                               PinnedTabContainerView::
++                                                   kTabPadding)) +
 +                                   1)}));
  
      // Allocate extra space to the tabs.
      available_width -=
-@@ -435,6 +438,10 @@
+@@ -112,6 +116,10 @@
      gfx::Rect bounds =
          gfx::Rect(child->GetPreferredSize(views::SizeBounds(child_width, {})));
      bounds.set_width(child_width);
@@ -33,11 +35,11 @@
 +      bounds.set_height(child_width);
 +    }
  
-     auto drag_data = GetVisualDataForDraggedView(*child);
-     const bool should_show_child = !(drag_data && drag_data->should_hide);
+     auto drag_data =
+         PinnedTabContainerView().GetVisualDataForDraggedView(*child);
 --- a/chrome/browser/ui/views/tabs/common/vertical_tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/common/vertical_tab_style_views.cc
-@@ -179,6 +179,16 @@
+@@ -178,6 +178,16 @@
      flags.setColor(GetCurrentTabBackgroundColor(
          TabStyle::TabSelectionState::kActive));
      canvas->DrawRect(gfx::ScaleToEnclosingRect(pill, scale), flags);

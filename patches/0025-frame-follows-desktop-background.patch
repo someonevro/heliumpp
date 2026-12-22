@@ -108,20 +108,27 @@
  // Saturation- and lightness-weighted average color of |bitmap|, or nullopt for
  // images with no meaningful color (grayscale, nearly black or white).
  std::optional<SkColor> DominantColor(const SkBitmap& bitmap);
---- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-@@ -2,6 +2,8 @@
- // Use of this source code is governed by a BSD-style license that can be
- // found in the LICENSE file.
+--- a/chrome/browser/ui/color/helium_chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/helium_chrome_color_mixer.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/color/helium_chrome_color_mixer.h"
  
 +#include "chrome/browser/helium_theme/helium_theme.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
+ #include "third_party/skia/include/core/SkColor.h"
+@@ -13,6 +14,7 @@
+ #include "ui/color/color_provider_key.h"
+ #include "ui/color/color_recipe.h"
+ #include "ui/color/color_transform.h"
 +#include "ui/gfx/color_utils.h"
- #include "chrome/browser/ui/color/material_chrome_color_mixer.h"
  
- #include "base/feature_list.h"
-@@ -519,11 +521,20 @@
+ namespace {
  
-   // Custom themes retain their frame colors because they skip these overrides.
+@@ -25,11 +27,20 @@
+                            bool dark_mode) {
+   // Frame and toolbar.
    mixer[ui::kColorFrameInactive] = {ui::kColorFrameActive};
 -  if (!dark_mode) {
 +  // The frame (sidebar and the gap around the page) follows the desktop

@@ -1,9 +1,9 @@
---- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
-+++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-@@ -551,9 +551,13 @@
-       {ui::kColorSysStateDisabled}, {kColorToolbar})};
-   mixer[kColorToolbarButtonIconPressed] = {kColorToolbarButtonIconHovered};
-   mixer[kColorToolbarButtonText] = {ui::kColorSysOnSurfaceSecondary};
+--- a/chrome/browser/ui/color/helium_chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/helium_chrome_color_mixer.cc
+@@ -35,9 +35,13 @@
+   }
+   mixer[kColorToolbar] = {dark_mode ? ui::kColorFrameActive
+                                     : ui::kColorSysBase};
 -  mixer[kColorToolbarContentAreaSeparator] = {
 -      dark_mode ? ui::kColorSysStateHoverOnSubtle
 -                : ui::kColorSysSurfaceVariant};
@@ -14,12 +14,12 @@
 +  } else {
 +    mixer[kColorToolbarContentAreaSeparator] = {ui::kColorSysSurfaceVariant};
 +  }
-   mixer[kColorToolbarFeaturePromoHighlight] = {ui::kColorSysPrimary};
-   mixer[kColorToolbarIconContainerBorder] = {ui::kColorSysNeutralOutline};
-   mixer[kColorToolbarInkDropHover] = {ui::kColorSysStateHoverOnSubtle};
+   const auto toolbar_separator_bg = dark_mode
+                                         ? ui::ColorTransform(ui::kColorSysBase)
+                                         : ui::ColorTransform(kColorToolbar);
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -68,7 +68,13 @@
+@@ -69,7 +69,13 @@
  #include "ui/compositor/layer.h"
  #include "ui/display/screen.h"
  #include "ui/events/event.h"
@@ -33,7 +33,7 @@
  #include "ui/views/controls/button/label_button.h"
  #include "ui/views/controls/focus_ring.h"
  #include "ui/views/controls/resize_area.h"
-@@ -937,6 +943,21 @@
+@@ -952,6 +958,21 @@
    InvalidateLayout();
  }
  
@@ -57,11 +57,11 @@
    const int horizontal_padding =
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-@@ -118,6 +118,7 @@
+@@ -107,6 +107,7 @@
  
    // views::View:
    void AddedToWidget() override;
 +  void OnPaintBackground(gfx::Canvas* canvas) override;
    void RemovedFromWidget() override;
    void Layout(PassKey) override;
-   views::View* GetDefaultFocusableChild() override;
+   gfx::Size GetMinimumSize() const override;
