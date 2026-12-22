@@ -1,6 +1,6 @@
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -9109,6 +9109,9 @@
+@@ -8659,6 +8659,9 @@
        <message name="IDS_NEW_TAB_FOOTER_NAME" desc="The name of the New Tab Footer feature, a UI that may show at the bottom of the New Tab Page." translateable="false">
          New Tab Footer
        </message>
@@ -12,26 +12,26 @@
        </message>
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2698,6 +2698,8 @@
-       "//chrome/browser/ui/webui/infobar_internals:impl",
-       "//chrome/browser/ui/webui/metrics_reporter",
-       "//chrome/browser/ui/webui/metrics_reporter:impl",
-+      "//chrome/browser/ui/webui/heliumpp_sidebar",
-+      "//chrome/browser/ui/webui/heliumpp_sidebar:impl",
-       "//chrome/browser/ui/webui/new_tab_footer",
-       "//chrome/browser/ui/webui/new_tab_footer:impl",
-       "//chrome/browser/ui/webui/omnibox",
-@@ -3643,6 +3645,7 @@
+@@ -3037,6 +3037,7 @@
        "//chrome/browser/ui/webui/drive_picker_host:mojo_bindings",
        "//chrome/browser/ui/webui/infobar_internals:mojo_bindings",
        "//chrome/browser/ui/webui/multistep_filter_internals:mojo_bindings",
 +      "//chrome/browser/ui/webui/heliumpp_sidebar:mojo_bindings",
        "//chrome/browser/ui/webui/new_tab_footer:mojo_bindings",
-       "//chrome/browser/ui/webui/new_tab_page_third_party:mojo_bindings",
        "//chrome/browser/ui/webui/ntp_microsoft_auth:shared",
+       "//chrome/browser/ui/webui/ntp_microsoft_auth:untrusted",
+@@ -3313,6 +3314,8 @@
+       "//chrome/browser/ui/webui/media_router",
+       "//chrome/browser/ui/webui/metrics_reporter",
+       "//chrome/browser/ui/webui/metrics_reporter:impl",
++      "//chrome/browser/ui/webui/heliumpp_sidebar",
++      "//chrome/browser/ui/webui/heliumpp_sidebar:impl",
+       "//chrome/browser/ui/webui/multistep_filter_internals",
+       "//chrome/browser/ui/webui/new_tab_footer",
+       "//chrome/browser/ui/webui/new_tab_footer:impl",
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-@@ -55,6 +55,8 @@
+@@ -54,6 +54,8 @@
  #include "chrome/browser/ui/webui/multistep_filter_internals/multistep_filter_internals_ui.h"
  #include "chrome/browser/ui/webui/new_tab_footer/new_tab_footer.mojom.h"
  #include "chrome/browser/ui/webui/new_tab_footer/new_tab_footer_ui.h"
@@ -40,9 +40,9 @@
  #include "chrome/browser/ui/webui/new_tab_page/new_tab_page.mojom.h"
  #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h"
  #include "chrome/browser/ui/webui/new_tab_page/ntp_promo/ntp_promo.mojom.h"
-@@ -630,6 +632,10 @@
-       .Add<settings::mojom::BrowserShortcutsHandlerFactory>()
-       .Add<help_bubble::mojom::HelpBubbleHandlerFactory>();
+@@ -609,6 +611,10 @@
+       .Add<help_bubble::mojom::HelpBubbleHandlerFactory>()
+       .Add<settings_search::mojom::SettingsSearchHandlerFactory>();
  
 +  registry.ForWebUI<heliumpp_sidebar::SidebarUI>()
 +      .Add<heliumpp_sidebar::mojom::PageHandlerFactory>()
@@ -53,7 +53,7 @@
          .Add<webui_browser::mojom::PageHandlerFactory>()
 --- a/chrome/browser/resources/BUILD.gn
 +++ b/chrome/browser/resources/BUILD.gn
-@@ -80,6 +80,7 @@
+@@ -84,6 +84,7 @@
        "key_value_pair_viewer_shared:resources",
        "lens/overlay:resources",
        "lens/shared:resources",
@@ -953,20 +953,9 @@
 +  puzzle: html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h3.5a2 2 0 1 1 3 1.7V8.5h3v3.3a2 2 0 1 1 0 3.4v4.3H15a2 2 0 1 0-3.4 0H5.5V15a2 2 0 1 0 0-3.4V8.5H9z"/></svg>`,
 +  gear: html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>`,
 +};
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -2516,6 +2516,8 @@
-       "//chrome/browser/ui/webui/inspect",
-       "//chrome/browser/ui/webui/metrics_reporter",
-       "//chrome/browser/ui/webui/metrics_reporter:impl",
-+      "//chrome/browser/ui/webui/heliumpp_sidebar",
-+      "//chrome/browser/ui/webui/heliumpp_sidebar:impl",
-       "//chrome/browser/ui/webui/new_tab_footer",
-       "//chrome/browser/ui/webui/new_tab_footer:impl",
-       "//chrome/browser/ui/webui/organizer_panel",
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -55,6 +55,7 @@
+@@ -56,6 +56,7 @@
  #include "chrome/browser/ui/views/tabs/shared/drop_arrow.h"
  #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h"
  #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_footer.h"
@@ -974,7 +963,7 @@
  #include "chrome/browser/ui/views/tabs/vertical/workspace_switcher.h"
  #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h"
  #include "chrome/browser/ui/web_applications/app_browser_controller.h"
-@@ -201,6 +202,25 @@
+@@ -220,6 +221,25 @@
    gemini_button_ =
        content_area_view_->AddChildView(std::make_unique<views::View>());
  
@@ -1000,7 +989,7 @@
    // Views that go into the content area above
    // --------------
  
-@@ -888,6 +908,9 @@
+@@ -907,6 +927,9 @@
  
    views::View* const content_parent =
        content_area_view_ ? content_area_view_.get() : this;
@@ -1010,7 +999,7 @@
    std::optional<size_t> bottom_container_index =
        content_parent->GetIndexOf(bottom_button_container_);
    CHECK(bottom_container_index.has_value());
-@@ -958,6 +981,7 @@
+@@ -973,6 +996,7 @@
                                              horizontal_padding));
    sidebar_location_bar_->SetVisible(state_controller_->GetCollapseState() ==
                                      tabs::VerticalTabStripCollapseState::kExpanded);
@@ -1018,7 +1007,7 @@
    // Margins at the edge of the layout are collapsed, so give the address bar
    // breathing room from the window edge with an interior margin.
    // content_area_view_ is created as a FlexLayoutView in the constructor.
-@@ -973,6 +997,7 @@
+@@ -988,6 +1012,7 @@
    }
    views::View* bar = sidebar_location_bar_.get();
    sidebar_location_bar_ = nullptr;
@@ -1028,9 +1017,9 @@
    static_cast<views::FlexLayoutView*>(content_area_view_.get())
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-@@ -264,6 +264,8 @@
+@@ -234,6 +234,8 @@
+   raw_ptr<views::View> organizer_panel_view_ = nullptr;
    double organizer_panel_show_percent_ = 0.0;
-   bool organizer_panel_was_visible_ = false;
  
 +  // Helium++ web sidebar, when enabled (replaces the native tab list).
 +  raw_ptr<views::View> web_sidebar_ = nullptr;
@@ -1183,7 +1172,7 @@
 +#endif  // CHROME_BROWSER_UI_VIEWS_TABS_VERTICAL_HELIUM_SIDEBAR_WEB_VIEW_H_
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -87,6 +87,7 @@
+@@ -92,6 +92,7 @@
  #include "chrome/browser/ui/tabs/tab_group_home/tab_group_home_ui.h"
  #include "chrome/browser/ui/webui/webui_toolbar/webui_toolbar_ui.h"
  #include "chrome/browser/ui/webui_browser/webui_browser_ui.h"
@@ -1191,14 +1180,14 @@
  #if !BUILDFLAG(IS_CHROMEOS)
  #include "chrome/browser/ui/webui/app_home/app_home_ui.h"
  #endif  // !BUILDFLAG(IS_CHROMEOS)
-@@ -379,6 +380,7 @@
-           multistep_filter_internals::MultistepFilterInternalsUIConfig>());
+@@ -317,6 +318,7 @@
+   map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
-   map.AddWebUIConfig(std::make_unique<NewTabFooterUIConfig>());
+   map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<heliumpp_sidebar::SidebarUIConfig>());
    map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
+   map.AddWebUIConfig(std::make_unique<CustomizeChromeUIConfig>());
  #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
-   map.AddWebUIConfig(std::make_unique<NewTabUIConfig>());
 --- /dev/null
 +++ b/chrome/browser/ui/webui/heliumpp_sidebar/BUILD.gn
 @@ -0,0 +1,46 @@
@@ -1611,17 +1600,17 @@
 +#endif  // CHROME_BROWSER_UI_WEBUI_HELIUMPP_SIDEBAR_SIDEBAR_UI_H_
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -231,6 +231,7 @@
+@@ -242,6 +242,7 @@
          "$root_gen_dir/chrome/inspect_resources.pak",
          "$root_gen_dir/chrome/iwa_dev_resources.pak",
          "$root_gen_dir/chrome/key_value_pair_viewer_shared_resources.pak",
 +        "$root_gen_dir/chrome/heliumpp_sidebar_resources.pak",
-         "$root_gen_dir/chrome/new_tab_footer_resources.pak",
-         "$root_gen_dir/chrome/organizer_panel_resources.pak",
          "$root_gen_dir/chrome/password_manager_resources.pak",
+         "$root_gen_dir/chrome/profile_internals_resources.pak",
+         "$root_gen_dir/chrome/settings_resources.pak",
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
-@@ -223,6 +223,9 @@
+@@ -225,6 +225,9 @@
  inline constexpr char kChromeUINetInternalsURL[] = "chrome://net-internals/";
  inline constexpr char kChromeUINewTabHost[] = "newtab";
  inline constexpr char kChromeUINewTabFooterHost[] = "newtab-footer";
@@ -1633,17 +1622,17 @@
      "new-tab-page-third-party";
 --- a/third_party/lit/v3_0/BUILD.gn
 +++ b/third_party/lit/v3_0/BUILD.gn
-@@ -76,6 +76,7 @@
+@@ -77,6 +77,7 @@
      "//chrome/browser/resources/management:build_ts",
      "//chrome/browser/resources/media_router/cast_feedback:build_ts",
      "//chrome/browser/resources/multistep_filter_internals:build_ts",
 +    "//chrome/browser/resources/heliumpp_sidebar:build_ts",
      "//chrome/browser/resources/new_tab_footer:build_ts",
      "//chrome/browser/resources/new_tab_page:build_ts",
-     "//chrome/browser/resources/new_tab_shared:build_ts",
+     "//chrome/browser/resources/new_tab_page_extension:build_ts",
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
-@@ -1421,6 +1421,10 @@
+@@ -1429,6 +1429,10 @@
     "META": {"sizes": {"includes": [48],}},
      "includes": [7510],
    },
@@ -1656,7 +1645,7 @@
    # START ios/ section.
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
 +++ b/tools/metrics/histograms/metadata/page/histograms.xml
-@@ -1084,6 +1084,7 @@
+@@ -1095,6 +1095,7 @@
    <variant name=".ExtensionsWebStoreZeroStatePromo"/>
    <variant name=".Feed"/>
    <variant name=".Feedback"/>
@@ -1666,7 +1655,7 @@
    <variant name=".LensOverlayUntrusted"/>
 --- a/tools/metrics/histograms/metadata/ui/histograms.xml
 +++ b/tools/metrics/histograms/metadata/ui/histograms.xml
-@@ -154,6 +154,7 @@
+@@ -189,6 +189,7 @@
    <variant name=".ExtensionsWebStoreZeroStatePromo"/>
    <variant name=".Feed"/>
    <variant name=".Feedback"/>

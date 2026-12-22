@@ -195,21 +195,21 @@
 +#include "base/command_line.h"
  #include "base/strings/strcat.h"
  #include "base/time/time.h"
- #include "chrome/browser/autocomplete/aim_eligibility_service_factory.h"
-@@ -89,6 +90,13 @@
-       // Otherwise, if a DSE is set, use the DSE placeholder text.
-       out_placeholder_text = l10n_util::GetStringFUTF16(
-           IDS_OMNIBOX_PLACEHOLDER_TEXT, default_provider->short_name());
-+      // The web sidebar's narrow field shows a short hint; the full one,
-+      // naming the search engine, stays the accessible name.
-+      if (base::CommandLine::ForCurrentProcess()->HasSwitch(
-+              "helium-web-sidebar")) {
-+        out_a11y_placeholder = out_placeholder_text;
-+        out_placeholder_text = u"Search or enter address";
-+      }
-     }
+ #include "chrome/browser/ui/omnibox/omnibox_controller.h"
+@@ -85,6 +86,13 @@
+             ? IDS_WEBUI_OMNIBOX_PLACEHOLDER_TEXT
+             : IDS_OMNIBOX_PLACEHOLDER_TEXT,
+         default_provider->short_name());
++    // The web sidebar's narrow field shows a short hint; the full one,
++    // naming the search engine, stays the accessible name.
++    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
++            "helium-web-sidebar")) {
++      out_a11y_placeholder = out_placeholder_text;
++      out_placeholder_text = u"Search or enter address";
++    }
    }
  }
+ 
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
 @@ -82,11 +82,12 @@
@@ -273,7 +273,7 @@
      window_title_->SetEnabledColor(
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -633,9 +633,10 @@
+@@ -679,9 +679,10 @@
    text-shadow: var(--wall-ink-shadow);
  }
  
@@ -285,7 +285,7 @@
    background: light-dark(rgb(255 255 255 / 0.86),
        color-mix(in oklab, var(--color-sys-surface) 78%, transparent));
    border-radius: 16px;
-@@ -740,7 +741,6 @@
+@@ -786,7 +787,6 @@
  
  .chip,
  .pop {
@@ -293,7 +293,7 @@
    background: var(--wall-glass);
    box-shadow: 0 0 0 1px var(--wall-glass-edge) inset;
    color: var(--wall-ink);
-@@ -871,6 +871,4 @@
+@@ -917,6 +917,4 @@
  #foot[data-reduced] * {
    animation: none !important;
    transition: none !important;

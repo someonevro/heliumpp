@@ -992,7 +992,7 @@
  };
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -972,6 +972,16 @@
+@@ -987,6 +987,16 @@
  
  void VerticalTabStripRegionView::SetSidebarLocationBar(
      std::unique_ptr<views::View> location_bar) {
@@ -1009,7 +1009,7 @@
    const int horizontal_padding =
        GetLayoutConstant(LayoutConstant::kVerticalTabStripHorizontalPadding);
    sidebar_location_bar_ =
-@@ -997,6 +1007,11 @@
+@@ -1012,6 +1022,11 @@
    }
    views::View* bar = sidebar_location_bar_.get();
    sidebar_location_bar_ = nullptr;
@@ -1031,8 +1031,8 @@
  class VerticalTabStripBottomContainer;
  class VerticalTabStripFocusSwipeController;
  class ShadowFrameView;
-@@ -265,7 +266,7 @@
-   bool organizer_panel_was_visible_ = false;
+@@ -235,7 +236,7 @@
+   double organizer_panel_show_percent_ = 0.0;
  
    // Helium++ web sidebar, when enabled (replaces the native tab list).
 -  raw_ptr<views::View> web_sidebar_ = nullptr;
@@ -1042,15 +1042,15 @@
    bool has_leading_exclusion_ = false;
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -11,6 +11,7 @@
- #include <string_view>
+@@ -12,6 +12,7 @@
  #include <utility>
  
+ #include "base/auto_reset.h"
 +#include "base/command_line.h"
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
-@@ -179,6 +180,9 @@
+@@ -183,6 +184,9 @@
  
  namespace {
  
@@ -1060,7 +1060,7 @@
  int IncrementalMinimumWidth(const views::View* view) {
    return (view && view->GetVisible()) ? view->GetMinimumSize().width() : 0;
  }
-@@ -601,7 +605,7 @@
+@@ -646,7 +650,7 @@
  
  int LocationBarView::GetBorderRadius() const {
    if (sidebar_style_) {
@@ -1069,7 +1069,7 @@
    }
    return ComputeBorderRadius(size());
  }
-@@ -629,8 +633,12 @@
+@@ -674,8 +678,12 @@
      copy_link_button_->SetVisible(show);
      InvalidateLayout();
    }
@@ -1084,7 +1084,7 @@
    for (views::ImageButton* button : nav_buttons_) {
      if (button->GetVisible() != show_nav) {
        button->SetVisible(show_nav);
-@@ -1607,8 +1615,7 @@
+@@ -1728,8 +1736,7 @@
      SetBackground(views::CreateSolidBackground(background_color_));
    } else if (sidebar_style_ && border_color == SK_ColorTRANSPARENT) {
      SetBackground(views::CreateRoundedRectBackground(

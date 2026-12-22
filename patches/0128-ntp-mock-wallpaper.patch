@@ -108,7 +108,7 @@
  std::optional<SkColor> DominantColor(const SkBitmap& bitmap);
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -95,25 +95,6 @@
+@@ -85,25 +85,6 @@
    }
  }
  
@@ -134,7 +134,7 @@
  :host([show-background-image_]) {
    --ntp-theme-text-shadow:
      0.5px 0.5px 1px rgba(0, 0, 0, 0.5), 0px 0px 2px rgba(0, 0, 0, 0.2),
-@@ -299,16 +280,21 @@
+@@ -274,16 +255,21 @@
  }
  
  #customizeButtons {
@@ -159,8 +159,8 @@
  }
  
  #contentBottomSpacer {
-@@ -567,389 +553,322 @@
-   }
+@@ -613,389 +599,322 @@
+   background-color: var(--color-new-tab-page-background);
  }
  
 -/* Sky by time of day (Zephium-inspired). Every colour is mixed from the theme
@@ -262,6 +262,13 @@
 -  background-size: 260px 220px;
 -  inset: 0 0 35% 0;
 -  opacity: calc(var(--stars) * 0.7);
+-  position: absolute;
+-}
+-
+-@keyframes twinkle {
+-  to {
+-    opacity: calc(var(--stars) * 0.35);
+-  }
 +/* A dark wash keeps white text readable; it carries the theme hue. */
 +#wall::after {
 +  background: linear-gradient(180deg,
@@ -269,17 +276,7 @@
 +      color-mix(in oklab, var(--color-sys-primary) 20%, rgb(0 0 0 / 0.52)));
 +  content: '';
 +  inset: 0;
-   position: absolute;
- }
- 
--@keyframes twinkle {
--  to {
--    opacity: calc(var(--stars) * 0.35);
--  }
-+#wall[data-tone='light']::after {
-+  background: linear-gradient(180deg,
-+      color-mix(in oklab, var(--color-sys-primary) 8%, rgb(255 255 255 / 0.22)),
-+      color-mix(in oklab, var(--color-sys-primary) 8%, rgb(255 255 255 / 0.45)));
++  position: absolute;
  }
  
 -#clock {
@@ -288,8 +285,10 @@
 -  font-variant-numeric: tabular-nums;
 -  letter-spacing: 0.02em;
 -  margin-bottom: 14px;
-+:host([show-background-image_]) #wall {
-+  display: none;
++#wall[data-tone='light']::after {
++  background: linear-gradient(180deg,
++      color-mix(in oklab, var(--color-sys-primary) 8%, rgb(255 255 255 / 0.22)),
++      color-mix(in oklab, var(--color-sys-primary) 8%, rgb(255 255 255 / 0.45)));
  }
  
 -/* Browser-specific look: calm centred greeting, glow tinted by the theme accent.
@@ -305,6 +304,10 @@
 -  pointer-events: none;
 -  position: fixed;
 -  z-index: 0;
++:host([show-background-image_]) #wall {
++  display: none;
++}
++
 +#content[data-tone='light'],
 +#foot[data-tone='light'] {
 +  --wall-ink: color-mix(in oklab, var(--color-sys-primary) 22%, black);
@@ -771,64 +774,70 @@
    /* Blur is a per-frame GPU cost. */
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -1,42 +1,18 @@
+@@ -1,48 +1,24 @@
 -<div id="sky" data-phase="${this.sky_().phase}"
 -    style="--orb-x: ${this.sky_().x}%; --orb-y: ${this.sky_().y}%">
 -  <div class="stars"></div>
 -  <div class="orb"></div>
 -</div>
 -<div id="content" ?data-reduced="${this.performanceMode_}">
--  <div id="greeting">
--    <div id="clock">${this.clock_()}</div>
--    <h1>${this.greeting_()}</h1>
--    <div class="sub">Where to today?</div>
--    <form id="searchForm" @submit="${this.onSearchSubmit_}">
 +<div id="wall" data-tone="${this.wallTone_()}" style="${this.wallStyle_()}"></div>
 +<div id="content" ?data-reduced="${this.performanceMode_}"
 +    data-tone="${this.wallTone_()}">
-+  <div id="hero">
-+    <div id="time">${this.time_()}</div>
-+    <div id="date">${this.date_()}</div>
-+    <form id="searchForm" role="search" @submit="${this.onSearchSubmit_}">
-+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-+        <circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path>
-+      </svg>
-       <input id="searchInput" type="text" autocomplete="off" autofocus
--          spellcheck="false"
-+          spellcheck="false" aria-label="Search privately or enter address"
-           placeholder="Search privately or enter address">
-+      <kbd aria-hidden="true">/</kbd>
-     </form>
--    <div id="privacySwitch" role="radiogroup" aria-label="Privacy level">
--      ${this.privacyModes_.map(m => html`
--        <button role="radio" aria-checked="${this.privacyMode_ === m.id}"
--            ?data-selected="${this.privacyMode_ === m.id}"
--            data-mode="${m.id}" @click="${this.onPrivacyModeClick_}">
--          ${m.label}${m.id === 'medium' ? html`<span class="recommended">Recommended</span>` : ''}
--        </button>`)}
--    </div>
--    <div id="privacyNote">${this.privacyNote_()}</div>
--    <div id="performanceRow">
--      <button id="performanceSwitch" role="switch"
--          aria-checked="${this.performanceMode_}"
--          aria-label="Performance mode"
--          ?data-on="${this.performanceMode_}"
--          @click="${this.onPerformanceClick_}">
--        <span class="knob"></span>
--      </button>
--      <div>
--        <div class="title">Performance mode</div>
--        <div class="desc">${this.performanceNote_()}</div>
--        ${this.sleepingNote_() ? html`
--          <div class="desc" id="sleepingNote">${this.sleepingNote_()}</div>` : ''}
--      </div>
--    </div>
+   <div id="rhsWrapper">
+     <div id="backgroundImageContainer"
+         data-position-x="${this.theme_?.backgroundImage?.positionX || ''}">
+       <slot name="backgroundImage"></slot>
+     </div>
+     <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
+-      <div id="greeting">
+-        <div id="clock">${this.clock_()}</div>
+-        <h1>${this.greeting_()}</h1>
+-        <div class="sub">Where to today?</div>
+-        <form id="searchForm" @submit="${this.onSearchSubmit_}">
++      <div id="hero">
++        <div id="time">${this.time_()}</div>
++        <div id="date">${this.date_()}</div>
++        <form id="searchForm" role="search" @submit="${this.onSearchSubmit_}">
++          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
++            <circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path>
++          </svg>
+           <input id="searchInput" type="text" autocomplete="off" autofocus
+-              spellcheck="false"
++              spellcheck="false" aria-label="Search privately or enter address"
+               placeholder="Search privately or enter address">
++          <kbd aria-hidden="true">/</kbd>
+         </form>
+-        <div id="privacySwitch" role="radiogroup" aria-label="Privacy level">
+-          ${this.privacyModes_.map(m => html`
+-            <button role="radio" aria-checked="${this.privacyMode_ === m.id}"
+-                ?data-selected="${this.privacyMode_ === m.id}"
+-                data-mode="${m.id}" @click="${this.onPrivacyModeClick_}">
+-              ${m.label}${m.id === 'medium' ? html`<span class="recommended">Recommended</span>` : ''}
+-            </button>`)}
+-        </div>
+-        <div id="privacyNote">${this.privacyNote_()}</div>
+-        <div id="performanceRow">
+-          <button id="performanceSwitch" role="switch"
+-              aria-checked="${this.performanceMode_}"
+-              aria-label="Performance mode"
+-              ?data-on="${this.performanceMode_}"
+-              @click="${this.onPerformanceClick_}">
+-            <span class="knob"></span>
+-          </button>
+-          <div>
+-            <div class="title">Performance mode</div>
+-            <div class="desc">${this.performanceNote_()}</div>
+-            ${this.sleepingNote_() ? html`
+-              <div class="desc" id="sleepingNote">${this.sleepingNote_()}</div>` : ''}
+-          </div>
+-        </div>
+       </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
+@@ -83,31 +59,63 @@
+     </div>
    </div>
-   ${this.lazyRender_ ? html`
-     ${this.shortcutsEnabled_ ? html`
-@@ -73,31 +49,63 @@
-   ` : ''}
-   <div id="contentBottomSpacer"></div>
  </div>
 -<div id="foot">
 -  ${this.timeToday_.enabled && this.timeToday_.sites.length ? html`
@@ -916,7 +925,7 @@
  </div>
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -242,7 +242,6 @@
+@@ -219,7 +219,6 @@
        singleColoredLogo_: {type: Boolean},
  
        realboxShown_: {type: Boolean},
@@ -924,7 +933,7 @@
        performanceMode_: {type: Boolean},
        sleepingTabs_: {type: Object},
        now_: {type: Object},
-@@ -250,7 +249,7 @@
+@@ -227,7 +226,7 @@
        focusSites_: {type: Array},
        focusUntil_: {type: Number},
        editingFocus_: {type: Boolean},
@@ -933,8 +942,8 @@
  
        /**
         * Whether the composebox has been opened at least once.
-@@ -401,9 +400,9 @@
-   protected accessor logoColor_: SkColor|null = null;
+@@ -389,9 +388,9 @@
+   private accessor logoColor_: SkColor|null = null;
    protected accessor singleColoredLogo_: boolean = false;
    protected accessor realboxShown_: boolean = false;
 -  protected accessor privacyMode_: string = '';
@@ -945,40 +954,7 @@
    protected accessor now_: Date = new Date();
    private clockTimer_: number = 0;
    protected accessor timeToday_: {enabled: boolean, sites: Array<{site: string, seconds: bigint}>} =
-@@ -412,12 +411,8 @@
-   protected accessor focusUntil_: number = 0;
-   protected accessor editingFocus_: boolean = false;
-   protected accessor sleepingTabs_: {count: number, bytes: bigint} = {count: 0, bytes: 0n};
--  protected accessor privacyRestart_: boolean = false;
--  protected readonly privacyModes_ = [
--    {id: 'usability', label: 'Usability'},
--    {id: 'medium', label: 'Medium'},
--    {id: 'maximum', label: 'Maximum'},
--  ];
-+  // The footer chip whose popover is open: 'time', 'focus' or ''.
-+  protected accessor openChip_: string = '';
-   protected accessor wasComposeboxOpened_: boolean = false;
-   protected accessor showLensUploadDialog_: boolean = false;
-   protected accessor showComposebox_: boolean = false;
-@@ -568,13 +563,14 @@
- 
-   override connectedCallback() {
-     super.connectedCallback();
--    this.refreshPrivacyMode_();
-+    this.refreshState_();
-     this.clockTimer_ = setInterval(() => {
-       this.now_ = new Date();
-       this.refreshTime_();
-     }, 30000);
--    document.addEventListener('visibilitychange', this.refreshPrivacyMode_);
--    window.addEventListener('focus', this.refreshPrivacyMode_);
-+    document.addEventListener('visibilitychange', this.refreshState_);
-+    window.addEventListener('focus', this.refreshState_);
-+    document.addEventListener('keydown', this.onSlashKey_);
-     realboxCanShowSecondarySideMediaQueryList.addEventListener(
-         'change', this.onRealboxCanShowSecondarySideChanged_);
- 
-@@ -677,8 +673,9 @@
+@@ -671,8 +670,9 @@
    override disconnectedCallback() {
      super.disconnectedCallback();
      clearInterval(this.clockTimer_);
@@ -989,8 +965,8 @@
 +    document.removeEventListener('keydown', this.onSlashKey_);
      realboxCanShowSecondarySideMediaQueryList.removeEventListener(
          'change', this.onRealboxCanShowSecondarySideChanged_);
- 
-@@ -1492,13 +1489,9 @@
+     this.rhsWrapperResizeObserver_?.disconnect();
+@@ -1568,13 +1568,9 @@
      window.location.href = target;
    }
  
@@ -1007,7 +983,7 @@
      this.pageHandler_.getPerformanceMode().then(({enabled}) => {
        this.performanceMode_ = enabled;
      });
-@@ -1508,6 +1501,53 @@
+@@ -1584,6 +1580,53 @@
      this.refreshTime_();
    };
  
@@ -1061,7 +1037,7 @@
    private refreshTime_() {
      this.pageHandler_.getTimeToday().then(({enabled, sites}) => {
        this.timeToday_ = {enabled, sites};
-@@ -1556,6 +1596,7 @@
+@@ -1632,6 +1675,7 @@
      this.pageHandler_.startFocus(minutes);
      this.focusUntil_ = Date.now() + minutes * 60000;
      this.editingFocus_ = false;
@@ -1069,7 +1045,7 @@
    }
  
    protected onStopFocusClick_() {
-@@ -1577,80 +1618,14 @@
+@@ -1653,80 +1697,14 @@
          });
    }
  
@@ -1157,15 +1133,7 @@
    protected showThemeAttribution_(): boolean {
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-@@ -40,6 +40,7 @@
- #include "chrome/browser/new_tab_page/modules/v2/most_relevant_tab_resumption/most_relevant_tab_resumption_page_handler.h"
- #include "chrome/browser/new_tab_page/modules/v2/tab_groups/tab_groups_page_handler.h"
- #include "chrome/browser/new_tab_page/new_tab_page_util.h"
-+#include "chrome/browser/helium_theme/helium_theme.h"
- #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
- #include "chrome/browser/page_image_service/image_service_factory.h"
- #include "chrome/browser/profiles/profile.h"
-@@ -234,6 +235,11 @@
+@@ -122,6 +122,11 @@
          template_url_service->search_terms_data());
    }
    source->AddString("defaultSearchUrlTemplate", search_url_template);
@@ -1175,11 +1143,11 @@
 +  source->AddInteger("heliumWallpaperLuma",
 +                     helium_theme::WallpaperLuma(profile));
  
-   GURL threads_url = google_base_url.Resolve("/search");
-   threads_url = net::AppendQueryParameter(threads_url, "udm", kAIMDisplayMode);
+   source->OverrideContentSecurityPolicy(
+       network::mojom::CSPDirectiveName::ChildSrc,
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -31,5 +31,6 @@
+@@ -39,5 +39,6 @@
      <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
      <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
      <link rel="stylesheet" href="shared_vars.css">
@@ -1188,7 +1156,7 @@
  </html>
 --- a/chrome/browser/resources/new_tab_shared/customize_buttons/customize_buttons.css
 +++ b/chrome/browser/resources/new_tab_shared/customize_buttons/customize_buttons.css
-@@ -25,11 +25,14 @@
+@@ -24,11 +24,14 @@
        var(--color-new-tab-page-wallpaper-search-button-background);
  }
  
@@ -1207,7 +1175,7 @@
  }
  
  :host([show-background-image]) #customizeButton,
-@@ -46,9 +49,10 @@
+@@ -45,9 +48,10 @@
  }
  
  .customize-button {
@@ -1220,3 +1188,48 @@
    font-weight: 400;
    min-width: 32px;
    padding-inline-end: 0;
+--- a/chrome/browser/resources/new_tab_page/app.ts
++++ b/chrome/browser/resources/new_tab_page/app.ts
+@@ -399,12 +399,8 @@
+   protected accessor focusUntil_: number = 0;
+   protected accessor editingFocus_: boolean = false;
+   protected accessor sleepingTabs_: {count: number, bytes: bigint} = {count: 0, bytes: 0n};
+-  protected accessor privacyRestart_: boolean = false;
+-  protected readonly privacyModes_ = [
+-    {id: 'usability', label: 'Usability'},
+-    {id: 'medium', label: 'Medium'},
+-    {id: 'maximum', label: 'Maximum'},
+-  ];
++  // The footer chip whose popover is open: 'time', 'focus' or ''.
++  protected accessor openChip_: string = '';
+   private accessor wasComposeboxOpened_: boolean = false;
+   protected accessor showLensUploadDialog_: boolean = false;
+   protected accessor showComposebox_: boolean = false;
+@@ -560,13 +556,14 @@
+ 
+   override connectedCallback() {
+     super.connectedCallback();
+-    this.refreshPrivacyMode_();
++    this.refreshState_();
+     this.clockTimer_ = setInterval(() => {
+       this.now_ = new Date();
+       this.refreshTime_();
+     }, 30000);
+-    document.addEventListener('visibilitychange', this.refreshPrivacyMode_);
+-    window.addEventListener('focus', this.refreshPrivacyMode_);
++    document.addEventListener('visibilitychange', this.refreshState_);
++    window.addEventListener('focus', this.refreshState_);
++    document.addEventListener('keydown', this.onSlashKey_);
+     if (!this.enableThreadsRail_) {
+       realboxCanShowSecondarySideMediaQueryList.addEventListener(
+           'change', this.onRealboxCanShowSecondarySideChanged_);
+--- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
++++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
+@@ -16,6 +16,7 @@
+ #include "base/time/time.h"
+ #include "base/values.h"
+ #include "build/build_config.h"
++#include "chrome/browser/helium_theme/helium_theme.h"
+ #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/search/background/ntp_custom_background_service.h"
