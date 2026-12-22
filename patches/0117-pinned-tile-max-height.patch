@@ -1,6 +1,6 @@
---- a/chrome/browser/ui/views/tabs/common/pinned_tab_container_view.cc
-+++ b/chrome/browser/ui/views/tabs/common/pinned_tab_container_view.cc
-@@ -439,8 +439,10 @@
+--- a/chrome/browser/ui/views/tabs/common/pinned_tab_container_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/pinned_tab_container_view_vertical_layout.cc
+@@ -117,8 +117,10 @@
          gfx::Rect(child->GetPreferredSize(views::SizeBounds(child_width, {})));
      bounds.set_width(child_width);
      if (!contains_split) {
@@ -12,4 +12,4 @@
 +      bounds.set_height(std::min(child_width, kMaxTileHeight));
      }
  
-     auto drag_data = GetVisualDataForDraggedView(*child);
+     auto drag_data =

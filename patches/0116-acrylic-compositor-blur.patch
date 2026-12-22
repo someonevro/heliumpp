@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
-@@ -15,6 +15,10 @@
+@@ -17,6 +17,10 @@
  #include "chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
@@ -11,7 +11,7 @@
  #include "chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h"
  #include "chrome/browser/ui/views/tabs/tab_strip.h"
  #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
-@@ -85,6 +89,12 @@
+@@ -87,6 +91,12 @@
    if (auto* linux_ui = ui::LinuxUi::instance()) {
      scale_observation_.Observe(linux_ui);
    }
@@ -24,7 +24,7 @@
  }
  
  BrowserDesktopWindowTreeHostLinux::~BrowserDesktopWindowTreeHostLinux() {
-@@ -194,6 +204,14 @@
+@@ -196,6 +206,14 @@
        opaque_region.push_back(
            gfx::ScaleToEnclosingRect(opaque_region_dip, scale));
      }
@@ -73,7 +73,7 @@
      window_title_->SetEnabledColor(
 --- a/third_party/wayland-protocols/BUILD.gn
 +++ b/third_party/wayland-protocols/BUILD.gn
-@@ -140,6 +140,10 @@
+@@ -148,6 +148,10 @@
    sources = [ "unstable/secure-output/secure-output-unstable-v1.xml" ]
  }
  
@@ -162,7 +162,7 @@
  class WaylandBufferFactory;
  class WaylandBufferManagerHost;
  class WaylandClipboard;
-@@ -247,6 +248,10 @@
+@@ -252,6 +253,10 @@
      return single_pixel_buffer_.get();
    }
  
@@ -173,7 +173,7 @@
    XdgSessionManager* session_manager() { return session_manager_.get(); }
  
    // Returns whether protocols that support setting window geometry are
-@@ -323,6 +328,7 @@
+@@ -328,6 +333,7 @@
    friend class OrgKdeKwinIdle;
    friend class OverlayPrioritizer;
    friend class SinglePixelBuffer;
@@ -181,7 +181,7 @@
    friend class ToplevelIconManager;
    friend class WaylandCursorFactory;
    friend class WaylandDataDeviceManager;
-@@ -464,6 +470,7 @@
+@@ -469,6 +475,7 @@
    std::unique_ptr<ExtIdleNotifier> ext_idle_notifier_;
    std::unique_ptr<OverlayPrioritizer> overlay_prioritizer_;
    std::unique_ptr<SinglePixelBuffer> single_pixel_buffer_;
@@ -211,10 +211,10 @@
  
 +#include <ext-background-effect-v1-client-protocol.h>
 +
+ #include <algorithm>
  #include <string>
- 
- #include "base/logging.h"
-@@ -24,6 +26,7 @@
+ #include <vector>
+@@ -26,6 +28,7 @@
  #include "ui/ozone/platform/wayland/host/org_kde_kwin_appmenu.h"
  #include "ui/ozone/platform/wayland/host/wayland_bubble.h"
  #include "ui/ozone/platform/wayland/host/wayland_buffer_manager_host.h"
@@ -222,7 +222,7 @@
  #include "ui/ozone/platform/wayland/host/wayland_connection.h"
  #include "ui/ozone/platform/wayland/host/wayland_data_drag_controller.h"
  #include "ui/ozone/platform/wayland/host/wayland_event_source.h"
-@@ -446,6 +449,24 @@
+@@ -508,6 +511,24 @@
    root_surface()->set_opaque_region(region_px);
  }
  
@@ -249,7 +249,7 @@
    input_region_px_ = region_px;
 --- a/ui/ozone/platform/wayland/host/wayland_toplevel_window.h
 +++ b/ui/ozone/platform/wayland/host/wayland_toplevel_window.h
-@@ -118,6 +118,7 @@
+@@ -125,6 +125,7 @@
    void SetOpaqueRegion(
        std::optional<std::vector<gfx::Rect>> region_px) override;
    void SetInputRegion(std::optional<std::vector<gfx::Rect>> region_px) override;
@@ -257,7 +257,7 @@
    bool IsClientControlledWindowMovementSupported() const override;
  
    // WmMoveLoopHandler:
-@@ -251,6 +252,8 @@
+@@ -317,6 +318,8 @@
  
    std::optional<std::vector<gfx::Rect>> opaque_region_px_;
    std::optional<std::vector<gfx::Rect>> input_region_px_;
@@ -268,7 +268,7 @@
    bool system_modal_ = false;
 --- a/ui/ozone/platform/x11/x11_window.cc
 +++ b/ui/ozone/platform/x11/x11_window.cc
-@@ -1177,6 +1177,23 @@
+@@ -1201,6 +1201,23 @@
    connection_->SetArrayProperty(xwindow_, atom, x11::Atom::CARDINAL, value);
  }
  
@@ -294,7 +294,7 @@
    if (!region_px.has_value() || region_px->empty()) {
 --- a/ui/ozone/platform/x11/x11_window.h
 +++ b/ui/ozone/platform/x11/x11_window.h
-@@ -136,6 +136,7 @@
+@@ -152,6 +152,7 @@
    void SetOpaqueRegion(
        std::optional<std::vector<gfx::Rect>> region_px) override;
    void SetInputRegion(std::optional<std::vector<gfx::Rect>> region_px) override;
@@ -304,7 +304,7 @@
    // WorkspaceExtension:
 --- a/ui/platform_window/platform_window.cc
 +++ b/ui/platform_window/platform_window.cc
-@@ -67,6 +67,9 @@
+@@ -71,6 +71,9 @@
  void PlatformWindow::SetOpaqueRegion(
      std::optional<std::vector<gfx::Rect>> region_px) {}
  
@@ -316,7 +316,7 @@
  
 --- a/ui/platform_window/platform_window.h
 +++ b/ui/platform_window/platform_window.h
-@@ -188,6 +188,10 @@
+@@ -197,6 +197,10 @@
    // existing region will be reset.
    virtual void SetOpaqueRegion(std::optional<std::vector<gfx::Rect>> region_px);
  

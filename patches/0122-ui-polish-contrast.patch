@@ -1,6 +1,6 @@
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -758,7 +758,9 @@
+@@ -804,7 +804,9 @@
  }
  
  #privacyNote {
@@ -11,7 +11,7 @@
    font-size: 13px;
    margin-top: 10px;
    min-height: 1.4em;
-@@ -827,7 +829,8 @@
+@@ -873,7 +875,8 @@
  }
  
  #performanceRow .desc {
@@ -47,10 +47,10 @@
      window_title_->SetEnabledColor(
 --- a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
-@@ -49,9 +49,14 @@
+@@ -50,9 +50,14 @@
      const views::SizeBounds& size_bounds) const {
-   const int width = size_bounds.width().value_or(
-       VerticalTabStripRegionView::kUncollapsedMaxWidth);
+   const int width =
+       size_bounds.width().value_or(tabs::kVerticalTabStripUncollapsedMaxWidth);
 -  const int height = GetLayoutConstant(
 -      TabView().pinned_ ? LayoutConstant::kVerticalTabPinnedHeight
 -                        : LayoutConstant::kVerticalTabHeight);
@@ -75,8 +75,8 @@
 +  // Helium++: the disabled colour measured 1.75:1; this is a real control.
 +  SetForegroundColorId(kColorToolbarButtonIcon);
    SetHorizontalAlignment(gfx::HorizontalAlignment::ALIGN_LEFT);
-   SetLabelInsets(gfx::Insets::VH(kBasePadding, kBigPadding),
-                  gfx::Insets::VH(kBasePadding, kBigPadding));
+   // Align the icon with the tab favicons.
+   const int horizontal_padding =
 --- a/components/helium_onboarding/src/pages/Welcome.svelte
 +++ b/components/helium_onboarding/src/pages/Welcome.svelte
 @@ -173,6 +173,7 @@
