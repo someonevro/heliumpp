@@ -1,8 +1,8 @@
---- a/chrome/common/channel_info_posix.cc
-+++ b/chrome/common/channel_info_posix.cc
-@@ -143,7 +143,9 @@
-   if (name.has_value() && !name.value().empty()) {
-     return name.value();
+--- a/base/version_info/nix/version_extra_utils.cc
++++ b/base/version_info/nix/version_extra_utils.cc
+@@ -116,7 +116,9 @@
+   if (!name.empty()) {
+     return name;
    }
 -  return "helium.desktop";
 +  // Own name: "helium.desktop" made KDE/GNOME treat our windows as real Helium
@@ -10,4 +10,4 @@
 +  return "heliumpp.desktop";
  #endif
  }
- #endif  // BUILDFLAG(IS_LINUX)
+ 

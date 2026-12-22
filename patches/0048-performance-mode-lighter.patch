@@ -103,7 +103,7 @@
      reveal_animation_.Show();
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
-@@ -68,6 +68,7 @@
+@@ -70,6 +70,7 @@
  #include "third_party/skia/include/core/SkPath.h"
  #include "third_party/skia/include/core/SkPathBuilder.h"
  #include "third_party/skia/include/core/SkRRect.h"
@@ -111,7 +111,7 @@
  #include "ui/accessibility/ax_enums.mojom-shared.h"
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/metadata/metadata_impl_macros.h"
-@@ -1122,6 +1123,9 @@
+@@ -1268,6 +1269,9 @@
      select_animation_->SetSlideDuration(base::Milliseconds(200));
      select_animation_->Reset(active_ ? 1.0 : 0.0);
    } else if (active_ != was_active) {
@@ -126,12 +126,12 @@
 @@ -1,4 +1,4 @@
 -<div id="content">
 +<div id="content" ?data-reduced="${this.performanceMode_}">
-   <div id="greeting">
-     <h1>${this.greeting_()}</h1>
-     <div class="sub">Where to today?</div>
+   <div id="rhsWrapper">
+     <div id="backgroundImageContainer"
+         data-position-x="${this.theme_?.backgroundImage?.positionX || ''}">
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -725,3 +725,9 @@
+@@ -771,3 +771,9 @@
    color: var(--color-new-tab-page-secondary-foreground);
    font-size: 12px;
  }

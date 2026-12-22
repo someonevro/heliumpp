@@ -1,15 +1,6 @@
 --- a/chrome/browser/ui/webui/help/version_updater_basic.cc
 +++ b/chrome/browser/ui/webui/help/version_updater_basic.cc
-@@ -5,6 +5,8 @@
- #include <memory>
- #include <string>
- 
-+#include "build/build_config.h"
-+
- #include "chrome/browser/ui/webui/help/version_updater.h"
- #include "chrome/browser/upgrade_detector/upgrade_detector.h"
- 
-@@ -29,7 +31,15 @@
+@@ -34,7 +34,15 @@
  
  }  // namespace
  
@@ -27,7 +18,7 @@
  }
 --- a/chrome/browser/ui/webui/help/BUILD.gn
 +++ b/chrome/browser/ui/webui/help/BUILD.gn
-@@ -67,7 +67,18 @@
+@@ -68,7 +68,18 @@
    }
  
    if (is_linux) {
@@ -80,7 +71,7 @@
    base::CommandLine::SwitchMap switches = old_cl.GetSwitches();
  
    // Remove switches that shouldn't persist across any restart.
---- a/chrome/browser/ui/webui/help/helium_appimage_updater.cc
+--- /dev/null
 +++ b/chrome/browser/ui/webui/help/helium_appimage_updater.cc
 @@ -0,0 +1,287 @@
 +// Self-updater for the Linux AppImage. Reads a signed latest.json, downloads the new AppImage,

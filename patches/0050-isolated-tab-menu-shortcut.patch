@@ -1,6 +1,6 @@
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -52,6 +52,7 @@
+@@ -36,6 +36,7 @@
  #define IDC_NEW_WINDOW                  34000
  #define IDC_NEW_INCOGNITO_WINDOW        34001
  #define IDC_NEW_ISOLATED_WINDOW         34002
@@ -10,7 +10,7 @@
  #define IDC_CLOSE_TAB                   34015
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -59,6 +59,7 @@
+@@ -63,6 +63,7 @@
  #include "chrome/browser/ui/actions/command_action_updater.h"
  #include "chrome/browser/ui/browser_actions.h"
  #include "chrome/browser/ui/browser_commands.h"
@@ -18,17 +18,7 @@
  #include "chrome/browser/ui/browser_element_identifiers.h"
  #include "chrome/browser/ui/browser_select_file_dialog_controller.h"
  #include "chrome/browser/ui/browser_window.h"
-@@ -547,7 +548,8 @@
- 
-   return command_id == IDC_CLOSE_TAB || command_id == IDC_CLOSE_WINDOW ||
-          command_id == IDC_NEW_INCOGNITO_WINDOW ||
--         command_id == IDC_NEW_ISOLATED_WINDOW || command_id == IDC_NEW_TAB ||
-+         command_id == IDC_NEW_ISOLATED_WINDOW ||
-+         command_id == IDC_HELIUM_NEW_ISOLATED_TAB || command_id == IDC_NEW_TAB ||
-          command_id == IDC_NEW_WINDOW || command_id == IDC_RESTORE_TAB ||
-          command_id == IDC_SELECT_NEXT_TAB ||
-          command_id == IDC_SELECT_PREVIOUS_TAB ||
-@@ -766,6 +768,11 @@
+@@ -796,6 +797,11 @@
      case IDC_NEW_ISOLATED_WINDOW:
        NewIncognitoWindow(profile());
        break;
@@ -40,7 +30,7 @@
      case IDC_CLOSE_WINDOW:
        base::RecordAction(base::UserMetricsAction("CloseWindowByKey"));
        CloseWindow(browser_);
-@@ -2173,6 +2180,8 @@
+@@ -2261,6 +2267,8 @@
        IDC_NEW_ISOLATED_WINDOW,
        IncognitoModePrefs::IsIncognitoTypeAllowed(
            profile, IncognitoModePrefs::IncognitoModeType::kEnterprise));
@@ -51,7 +41,7 @@
        incognito_availability == policy::IncognitoModeAvailability::kForced;
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -1866,6 +1866,15 @@
+@@ -1942,6 +1942,15 @@
          GetIndexOfCommandId(IDC_NEW_INCOGNITO_WINDOW).value(),
          kIncognitoMenuItem);
  
@@ -69,12 +59,20 @@
              browser_->GetProfile());
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -223,6 +223,8 @@
+@@ -127,6 +127,8 @@
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
      {ui::VKEY_N, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
       IDC_NEW_INCOGNITO_WINDOW},
 +    {ui::VKEY_N, ui::EF_ALT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
 +     IDC_HELIUM_NEW_ISOLATED_TAB},
-     {ui::VKEY_T, ui::EF_PLATFORM_ACCELERATOR, IDC_NEW_TAB},
      {ui::VKEY_N, ui::EF_PLATFORM_ACCELERATOR, IDC_NEW_WINDOW},
      {ui::VKEY_T, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
+      IDC_RESTORE_TAB},
+@@ -348,6 +350,7 @@
+     IDC_CLOSE_WINDOW,
+     IDC_NEW_INCOGNITO_WINDOW,
+     IDC_NEW_ISOLATED_WINDOW,
++    IDC_HELIUM_NEW_ISOLATED_TAB,
+     IDC_NEW_TAB,
+     IDC_NEW_WINDOW,
+     IDC_RESTORE_TAB,

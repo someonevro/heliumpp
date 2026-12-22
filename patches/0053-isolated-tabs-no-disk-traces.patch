@@ -63,7 +63,7 @@
  #include "chrome/browser/history/history_tab_helper.h"
  
  #include <optional>
-@@ -648,6 +649,10 @@
+@@ -653,6 +654,10 @@
    if (profile->IsOffTheRecord()) {
      return nullptr;
    }
@@ -84,7 +84,7 @@
  #include "chrome/browser/sessions/session_service_base.h"
  
  #include <stddef.h>
-@@ -273,6 +274,10 @@
+@@ -275,6 +276,10 @@
  }
  
  void SessionServiceBase::TabInserted(WebContents* contents) {
@@ -95,10 +95,10 @@
    sessions::SessionTabHelper* session_tab_helper =
        sessions::SessionTabHelper::FromWebContents(contents);
    if (!ShouldTrackChangesToWindow(session_tab_helper->window_id())) {
-@@ -609,6 +614,9 @@
+@@ -614,6 +619,9 @@
      IdToRange* tab_to_available_range) {
-   DCHECK(tab);
-   DCHECK(window_id.is_valid());
+   CHECK(tab, base::NotFatalUntil::M163);
+   CHECK(window_id.is_valid(), base::NotFatalUntil::M163);
 +  if (helium_privacy_mode::IsIsolatedWebContents(tab)) {
 +    return;
 +  }
@@ -133,19 +133,4 @@
 +  }
    return delegate_lookup_ ? delegate_lookup_.Run(web_contents()) : nullptr;
  }
- 
---- a/components/segmentation_platform/public/features.cc
-+++ b/components/segmentation_platform/public/features.cc
-@@ -11,9 +11,11 @@
- 
- namespace segmentation_platform::features {
- 
-+// Helium: off. The segmentation platform keeps a local database of visited
-+// URLs (ukm_db) for on-device ML that this browser does not use.
- BASE_FEATURE(kSegmentationPlatformFeature,
-              "SegmentationPlatform",
--             base::FEATURE_ENABLED_BY_DEFAULT);
-+             base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kSegmentationPlatformUkmEngine,
  

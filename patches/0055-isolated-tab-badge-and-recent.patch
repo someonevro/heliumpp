@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/views/tabs/common/tab_view.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.h
-@@ -254,6 +254,8 @@
+@@ -262,6 +262,8 @@
    bool split_ = false;
    bool collapsed_ = false;
    bool pinned_ = false;
@@ -23,8 +23,8 @@
 +#include "ui/gfx/geometry/point_f.h"
  #include "chrome/browser/ui/views/tabs/common/tab_view.h"
  
- #include <optional>
-@@ -819,6 +825,22 @@
+ #include <algorithm>
+@@ -928,6 +934,22 @@
    }
  
    View::PaintChildren(info);
@@ -47,17 +47,17 @@
  }
  
  void TabView::OnPaint(gfx::Canvas* canvas) {
-@@ -1077,6 +1099,9 @@
+@@ -1219,6 +1241,9 @@
  
-   std::u16string name =
-       tabs::GetAccessibleTabLabel(GetTabInterface(), /*is_for_tab=*/true);
+   std::u16string name = tabs::GetAccessibleTabLabel(
+       GetTabInterface(), /*is_for_tab=*/true, &data());
 +  if (isolated_ && !name.empty()) {
 +    name += u", isolated tab";
 +  }
    if (!name.empty()) {
      GetViewAccessibility().SetName(name);
    } else {
-@@ -1140,6 +1165,11 @@
+@@ -1286,6 +1311,11 @@
    }
    split_ = tab->IsSplit();
    pinned_ = tab->IsPinned();
@@ -68,7 +68,7 @@
 +  }
  
    SetSelection(tab->IsSelected());
-   UpdateTabData(tab_data_observer_->tab_data());
+   // The split paints the shared background and selection outline.
 --- a/components/sessions/content/content_live_tab.cc
 +++ b/components/sessions/content/content_live_tab.cc
 @@ -9,6 +9,11 @@

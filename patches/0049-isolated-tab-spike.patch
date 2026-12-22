@@ -1,14 +1,14 @@
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -3550,6 +3550,8 @@
-     sources += [
-       "views/frame/base_tab_strip_region_view.cc",
-       "views/frame/base_tab_strip_region_view.h",
-+      "helium_isolated/helium_isolated_tabs.cc",
-+      "helium_isolated/helium_isolated_tabs.h",
-       "views/frame/browser_view.cc",
-       "views/frame/horizontal_tab_strip_region_view.cc",
-       "views/frame/horizontal_tab_strip_region_view.h",
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1054,6 +1054,8 @@
+     "helium_workspaces/helium_workspaces.h",
+     "helium_theme/helium_theme.h",
+     "helium_privacy_mode/helium_privacy_mode.h",
++    "ui/helium_isolated/helium_isolated_tabs.cc",
++    "ui/helium_isolated/helium_isolated_tabs.h",
+     "icon_manager.cc",
+     "intranet_redirect_detector.cc",
+     "memory_details.cc",
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -3,6 +3,7 @@
@@ -19,7 +19,7 @@
  
  #include <stdint.h>
  
-@@ -2283,6 +2284,7 @@
+@@ -1825,6 +1826,7 @@
  // BrowserView, BrowserWindow implementation:
  
  void BrowserView::Show() {
@@ -27,7 +27,7 @@
    // Attempts to show closed windows should no-op.
    if (browser_widget_->IsClosed()) {
      return;
---- a/chrome/browser/ui/helium_isolated/helium_isolated_tabs.h
+--- /dev/null
 +++ b/chrome/browser/ui/helium_isolated/helium_isolated_tabs.h
 @@ -0,0 +1,21 @@
 +#ifndef CHROME_BROWSER_UI_HELIUM_ISOLATED_HELIUM_ISOLATED_TABS_H_
@@ -51,7 +51,7 @@
 +}  // namespace helium_isolated
 +
 +#endif  // CHROME_BROWSER_UI_HELIUM_ISOLATED_HELIUM_ISOLATED_TABS_H_
---- a/chrome/browser/ui/helium_isolated/helium_isolated_tabs.cc
+--- /dev/null
 +++ b/chrome/browser/ui/helium_isolated/helium_isolated_tabs.cc
 @@ -0,0 +1,108 @@
 +#include "chrome/browser/ui/helium_isolated/helium_isolated_tabs.h"
