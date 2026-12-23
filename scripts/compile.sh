@@ -28,7 +28,7 @@ cp "$root"/shared/fonts/figtree/* "$root/build/${SRC:-src}/$out/fonts/"
 rm -rf "$root/build/${SRC:-src}/$out/gen/components/helium_onboarding/dist"
 # LIMITS="--cpus=3 --memory 6g" caps a long build while the computer is in use (default: none).
 # shellcheck disable=SC2086
-docker run --rm -i --memory 8g --memory-swap 20g ${LIMITS:-} -u "$(id -u):$(id -g)" \
+docker run --rm -i --memory ${MEM:-8g} --memory-swap 24g ${LIMITS:-} -u "$(id -u):$(id -g)" \
     -e HOME="$root/build/home" -e SISO_PATH="$root/build/${SRC:-src}/third_party/siso/cipd/siso" \
     -v "$root/build:$root/build" -w "$root/build/${SRC:-src}" chromium-builder:trixie-slim \
     sh -c '[ -f "$0/args.gn" ] || { echo "no $0/args.gn" >&2; exit 1; }; [ -f "$0/build.ninja" ] || buildtools/linux64/gn gen "$0" || exit 1; exec nice -n 19 python3 "$@"' "$out" \
