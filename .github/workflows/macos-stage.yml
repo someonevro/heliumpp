@@ -69,6 +69,7 @@ jobs:
         if: ${{ !inputs.from-artifact && inputs.resume-run == '' }}
         run: |
           set -o pipefail
+          brew install gpatch
           python3 heliumpp/macos/hook_shared_sh.py .
           source ./devutils/shared.sh
           prepare_sources 2>&1 | tee -a github_actions_build_${{ inputs.arch }}.log

@@ -9,4 +9,15 @@ sys.path.insert(0, str(root / 'helium-chromium' / 'utils'))  # Helium's patches.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'windows'))
 import apply_ours  # noqa: E402  (windows/apply_ours.py, shared by both platforms)
 
-apply_ours.apply(root / 'build' / 'src', None, 'macos')
+import shutil  # noqa: E402
+# Our patches were made and checked with GNU patch; macOS's BSD patch is stricter about hunks at the end of a file.
+gpatch = shutil.which('gpatch')
+if not gpatch:
+    sys.exit('gpatch (brew install gpatch) is required for the Helium++ patches')
+try:
+    apply_ours.apply(root / 'build' / 'src', Path(gpatch), 'macos')
+except Exception:
+    for rej in sorted((root / 'build' / 'src').rglob('*.rej')):
+        print(f'--- {rej}')
+        print(rej.read_text(errors='replace'))
+    raise
