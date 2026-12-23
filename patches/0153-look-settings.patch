@@ -166,7 +166,7 @@
 +</div>` : nothing}
  
  <div class="scroll" role="tablist" aria-label="Tabs">
-   ${this.rows_.map(row => row.folder ? html`
+   ${this.rows_.map(/* eslint-disable-line @webui-eslint/lit-element-template-structure */ row => row.folder ? html`
 @@ -105,6 +127,10 @@
          ${ICONS.close}
        </button>

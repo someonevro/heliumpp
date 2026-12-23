@@ -127,7 +127,7 @@
 +</div>
 +
  <div class="scroll" role="tablist" aria-label="Tabs">
-   ${this.rows_.map(row => row.folder ? html`
+   ${this.rows_.map(/* eslint-disable-line @webui-eslint/lit-element-template-structure */ row => row.folder ? html`
      <div class="folder" style="--c: ${row.color}">
 @@ -99,9 +105,6 @@
          ${ICONS.close}

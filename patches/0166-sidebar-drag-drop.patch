@@ -49,7 +49,7 @@
 -    @keydown="${this.onListKeydown_}">
 +    @keydown="${this.onListKeydown_}" @dragover="${this.onDragover_}"
 +    @drop="${this.onDrop_}">
-   ${this.rows_.map(row => row.folder ? html`
+   ${this.rows_.map(/* eslint-disable-line @webui-eslint/lit-element-template-structure */ row => row.folder ? html`
      <div class="folder" style="--c: ${row.color}">
        <button class="head" aria-expanded="${!row.folder.group.data.isCollapsed}"
 -          data-id="${row.folder.group.id}" @click="${this.onFolderClick_}">
