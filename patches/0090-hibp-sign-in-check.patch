@@ -251,7 +251,7 @@
 +    }
 +    urls_.push_back(url);
 +    std::vector<LeakCheckCredential> credentials;
-+    credentials.emplace_back(username, password);
++    credentials.emplace_back(username, PasswordString(std::u16string(password)));
 +    check_->CheckCredentials(LeakDetectionInitiator::kSignInCheck,
 +                             std::move(credentials));
 +  }

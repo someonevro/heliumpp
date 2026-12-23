@@ -22,7 +22,7 @@
 -    urls_.push_back(url);
 +    pending_.emplace_back(url, std::move(hash));
      std::vector<LeakCheckCredential> credentials;
-     credentials.emplace_back(username, password);
+     credentials.emplace_back(username, PasswordString(std::u16string(password)));
      check_->CheckCredentials(LeakDetectionInitiator::kSignInCheck,
 @@ -713,11 +713,11 @@
    void OnFinishedCredential(LeakCheckCredential credential,
