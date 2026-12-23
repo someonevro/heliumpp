@@ -181,3 +181,14 @@
  };
  
  export type PrefKey = keyof Preferences;
+--- a/ui/color/color_provider_key.h
++++ b/ui/color/color_provider_key.h
+@@ -68,6 +68,8 @@
+     kDefault,
+     // Paints an emulated system style frame.
+     kSystem,
++    // Helium++: acrylic window on Linux; only makes the key distinct.
++    kGlass,
+   };
+   // The type of color palette that is generated.
+   enum class SchemeVariant {
