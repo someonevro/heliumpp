@@ -7,7 +7,7 @@
 +  // The web sidebar's field is focused on a new tab, and a focused, empty
 +  // field with no hint looked broken: keep the short hint until typing starts.
 +  if (HeliumSidebarWebView::IsEnabled() &&
-+      !controller->edit_model()->is_keyword_selected()) {
++      !controller.edit_model()->is_keyword_selected()) {
 +    return true;
 +  }
 +
