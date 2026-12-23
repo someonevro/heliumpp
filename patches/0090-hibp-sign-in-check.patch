@@ -63,7 +63,7 @@
 + private:
 +  static std::string HashOf(const LeakCheckCredential& credential) {
 +    return base::HexEncode(base::as_byte_span(
-+        base::SHA1HashString(base::UTF16ToUTF8(credential.password()))));
++        base::SHA1HashString(base::UTF16ToUTF8(credential.password().value()))));
 +  }
 +
 +  void Next() {
