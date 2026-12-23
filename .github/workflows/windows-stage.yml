@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: imputnet/helium-windows
-          ref: 40061d59271a71c562eeef8d728b766f1bed0579  # Helium 0.20.2.1 (helium-chromium 58261a2)
+          ref: a2c0cdd211aee6263fe5c26de1af7702d48d2a2a  # Helium 0.23.4.1 (helium-chromium e90dedf)
           submodules: recursive
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -58,7 +58,7 @@ jobs:
       # with symbol_level=1. ungoogled-chromium-windows (free runners, same staging) uses 0.
       - name: No debug symbols (fits a free runner's disk)
         run: |
-          $f = 'flags.windows.gn'
+          $f = 'helium-chromium\flags.gn'
           $t = (Get-Content $f) -replace '^symbol_level=1$', 'symbol_level=0'
           if (-not ($t -contains 'symbol_level=0')) { throw "${f}: symbol_level=1 not found" }
           Set-Content $f $t

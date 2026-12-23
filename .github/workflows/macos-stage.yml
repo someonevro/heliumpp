@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: imputnet/helium-macos
-          ref: 2db58634c5490cea7ce85260367cec2dabfa0e01  # Helium 0.20.2.1 (helium-chromium 58261a2)
+          ref: b15ddb202e766a91063d7f1ea81e554bebc7225e  # Helium 0.23.4.1 (helium-chromium e90dedf)
           submodules: recursive
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -77,7 +77,6 @@ jobs:
           # No sccache (upstream feeds it from their own cache) and no debug symbols (disk, time).
           sed -i '' -e '/^cc_wrapper=/d' -e 's/^symbol_level=1$/symbol_level=0/' "$_out_dir/args.gn"
           grep -q 'is_official_build=true' "$_out_dir/args.gn"
-          grep -q 'chrome_pgo_phase=2' "$_out_dir/args.gn"
           gn_gen
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: inputs.from-artifact

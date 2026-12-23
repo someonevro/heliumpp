@@ -10,9 +10,8 @@ _HPP = Path(__file__).resolve().parent.parent
 
 
 def apply(source_tree, patch_bin_path, platform='windows'):
-    # Our patches were made on the Linux tree; give them the Linux context they expect.
-    patches.apply_patches([_HPP / 'windows' / 'linux-context.patch'], source_tree,
-                          patch_bin_path=patch_bin_path)
+    # Helium 0.23 ships its Linux patches in helium-chromium's shared series, so every platform's tree
+    # already has the Linux context our patches were made on (windows/linux-context.patch is gone).
     # Platform fix-ups that must land before our series (macos/pre.patch).
     pre = _HPP / platform / 'pre.patch'
     if pre.exists():

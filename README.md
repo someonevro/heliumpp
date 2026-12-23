@@ -6,7 +6,7 @@
 
 <p align="center">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue">
-  <img alt="Chromium 156.0.8078.73" src="https://img.shields.io/badge/chromium-156.0.8078.73-4285F4">
+  <img alt="Chromium 159.0.8154.112" src="https://img.shields.io/badge/chromium-159.0.8154.112-4285F4">
   <img alt="Platform: Linux | Windows | macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey">
   <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange">
 </p>
@@ -76,12 +76,12 @@ Honest summary of what has been demonstrated, not just coded:
 
 | Area | State |
 | --- | --- |
-| Linux build (Chromium 156.0.8078.73) | Builds and runs; `helium --version` prints `Helium++ 0.20.2.6 (Chromium 156.0.8078.73)` |
-| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome |
+| Linux build (Chromium 159.0.8154.112, branch `chromium-159`) | Builds and runs on Helium 0.23.4; `helium --version` prints `Helium++ 0.23.4.2 (Chromium 159.0.8154.112)`. Isolated tabs, downloads, wipe, clipboard, HIBP check and the web sidebar pass their automated tests; the rest of the test suite has not been re-run yet. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
+| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build is being set up and has not been built yet |
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
-| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; menu bar name fix ("Helium" to "Helium++") building |
+| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; the 0.23.4.2 (Chromium 159) build has not been built yet |
 | Android, iOS | **Not started** |
 | DRM (Widevine) | **Not tested** |
 
