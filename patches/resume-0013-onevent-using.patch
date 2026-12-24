@@ -1,0 +1,12 @@
+Resume-only delta (not in series): see patches/0013 (OnEvent hides View::OnEvent, an error on Windows).
+--- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
++++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
+@@ -71,7 +71,7 @@
+ 
+   // ui::EventObserver: reveals the window controls when the pointer reaches the
+   // top-right corner of the window.
+-  void OnEvent(const ui::Event& event) override;
++  using views::View::OnEvent; void OnEvent(const ui::Event& event) override;
+ 
+   // gfx::AnimationDelegate:
+ 
