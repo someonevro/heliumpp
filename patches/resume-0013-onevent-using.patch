@@ -1,6 +1,6 @@
-Resume-only delta (not in series): see patches/0013 (OnEvent hides View::OnEvent, an error on Windows).
---- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
-+++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
+Resume-only delta (not in series): see patches/0013 (OnEvent hides View::OnEvent, an error on Windows and macOS).
+--- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h	2026-12-24 20:03:50.817871017 +0530
++++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h	2026-12-24 20:03:50.817132128 +0530
 @@ -71,7 +71,7 @@
  
    // ui::EventObserver: reveals the window controls when the pointer reaches the
@@ -9,4 +9,4 @@ Resume-only delta (not in series): see patches/0013 (OnEvent hides View::OnEvent
 +  using views::View::OnEvent; void OnEvent(const ui::Event& event) override;
  
    // gfx::AnimationDelegate:
- 
+   void AnimationProgressed(const gfx::Animation* animation) override;
