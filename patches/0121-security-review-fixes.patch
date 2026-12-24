@@ -83,3 +83,27 @@
  }
  
  // True if the profile's theme is the default or one this module applied, so it
+--- a/chrome/browser/helium_aliases/helium_aliases.cc
++++ b/chrome/browser/helium_aliases/helium_aliases.cc
+@@ -45,6 +45,12 @@
+ 
+ namespace {
+ 
++// A function, so the compiler does not fold the platform test into the condition below
++// (Windows builds treat the dead second half as an error).
++bool PlatformKeyStoreIsTrusted() {
++  return BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC);
++}
++
+ DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kKeyFieldId);
+ 
+ constexpr char kApi[] = "https://app.addy.io/api/v1/";
+@@ -236,7 +242,7 @@
+                       // scrambles, so require the keyring ("v11") or the
+                       // Flatpak secret portal ("v12").
+                       if (encryptor->EncryptString(key, &encrypted) &&
+-                          (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) ||
++                          (PlatformKeyStoreIsTrusted() ||
+                            encrypted.starts_with("v11") ||
+                            encrypted.starts_with("v12"))) {
+                         Profile::FromBrowserContext(
