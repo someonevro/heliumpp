@@ -1,0 +1,12 @@
+Resume-only delta (not in series): lets a Windows resume run fix a tree made before 0021/0123 dropped the duplicate base class.
+--- a/chrome/browser/ui/views/tabs/vertical/workspace_switcher.h
++++ b/chrome/browser/ui/views/tabs/vertical/workspace_switcher.h
+@@ -26,7 +26,7 @@
+ // workspaces. See helium_workspaces.h for what switching does.
+ class WorkspaceSwitcher : public views::View,
+                           public views::ContextMenuController,
+-                          public ui::AcceleratorTarget,
++                          // views::View is already a ui::AcceleratorTarget.
+                           public ui::SimpleMenuModel::Delegate {
+   METADATA_HEADER(WorkspaceSwitcher, views::View)
+ 
