@@ -65,12 +65,13 @@ jobs:
         with:
           name: bonjourr
           path: heliumpp/build/bonjourr
+      - name: Hook Helium++ into shared.sh (every hop, also resumed ones)
+        run: python3 heliumpp/macos/hook_shared_sh.py .
       - name: Prepare sources (Helium, then Helium++)
         if: ${{ !inputs.from-artifact && inputs.resume-run == '' }}
         run: |
           set -o pipefail
           brew install gpatch
-          python3 heliumpp/macos/hook_shared_sh.py .
           source ./devutils/shared.sh
           prepare_sources 2>&1 | tee -a github_actions_build_${{ inputs.arch }}.log
           rm -rf build/download_cache
