@@ -22,11 +22,16 @@ on:
         description: Files (paths from the repo root) to apply on that tree, space-separated
         required: false
         default: ''
+      diagnose-run:
+        description: Do not build; start the .dmg from this macOS build run (its artifact) with logging, to see why the smoke test fails
+        required: false
+        default: ''
 permissions:
   contents: read
   actions: read
 jobs:
   bonjourr:
+    if: inputs.diagnose-run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -150,3 +155,36 @@ jobs:
       runner: ${{ inputs.runner }}
       from-artifact: true
       final: true
+
+  diagnose:
+    if: inputs.diagnose-run != ''
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: heliumpp-macos-arm64
+          run-id: ${{ inputs.diagnose-run }}
+          github-token: ${{ github.token }}
+          path: dl
+      - name: Start the app with logging
+        run: |
+          set +e
+          sw_vers; uname -m
+          hdiutil attach dl/*.dmg -mountpoint /Volumes/hpp -nobrowse -readonly
+          cp -R "/Volumes/hpp/Helium++.app" ./app.app
+          hdiutil detach /Volumes/hpp
+          codesign -dv --verbose=2 ./app.app 2>&1 | head -12
+          bin=./app.app/Contents/MacOS/Helium++
+          for flags in "--headless=new" "--headless=new --no-sandbox" "--headless=old"; do
+            echo "=== $flags"
+            tmp=$(mktemp -d)
+            timeout 90 $bin $flags --no-first-run --user-data-dir=$tmp --enable-logging=stderr --v=1 --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' > out.txt 2> err.txt
+            echo "exit $?"
+            echo "--- stdout"; head -c 600 out.txt
+            echo "--- stderr (first 60 lines)"; head -60 err.txt
+          done
+          echo "=== crash reports"
+          ls -l ~/Library/Logs/DiagnosticReports 2>&1 | head
+          for f in ~/Library/Logs/DiagnosticReports/*Helium*; do echo "--- $f"; head -c 6000 "$f"; done 2>/dev/null
+          exit 0
