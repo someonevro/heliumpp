@@ -77,7 +77,7 @@ Honest summary of what has been demonstrated, not just coded:
 | Area | State |
 | --- | --- |
 | Linux build (Chromium 159.0.8154.112, branch `chromium-159`) | Builds and runs on Helium 0.23.4; `helium --version` prints `Helium++ 0.23.4.2 (Chromium 159.0.8154.112)`. Isolated tabs, downloads, wipe, clipboard, HIBP check and the web sidebar pass their automated tests; the rest of the test suite has not been re-run yet. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
-| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build is being set up and has not been built yet |
+| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build compiled and packaged on GitHub Actions (run 51564669420, branch `chromium-159`); it has not been run on a Windows machine yet |
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
