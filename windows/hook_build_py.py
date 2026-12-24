@@ -32,3 +32,11 @@ if text.count(enter) != 1:
 text = text.replace(enter, "    if 'is_official_build=true' not in (OUT_DIR / 'args.gn').read_text(encoding='utf-8'):\n"
                            "        sys.exit('Helium++: out/Default/args.gn lacks is_official_build=true')\n" + enter)
 path.write_text(text.replace(anchor, anchor + hook), encoding='utf-8')
+# Keep compiling after a failed step, so one CI stage reports every compile error instead of the first.
+gn_py = path.parent / 'scripts' / 'gn.py'
+gn_text = gn_py.read_text(encoding='utf-8')
+keep = "    command += ['-C', 'out\\\\Default', *targets]\n"
+if "'-k', '0'" not in gn_text:
+    if gn_text.count(keep) != 1:
+        sys.exit(f'{gn_py}: autoninja line found {gn_text.count(keep)} times, expected 1 (helium-windows changed?)')
+    gn_py.write_text(gn_text.replace(keep, "    command += ['-k', '0', '-C', 'out\\\\Default', *targets]\n"), encoding='utf-8')
