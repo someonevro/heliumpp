@@ -448,7 +448,7 @@
 +// workspaces. See helium_workspaces.h for what switching does.
 +class WorkspaceSwitcher : public views::View,
                            public views::ContextMenuController,
-                           public ui::AcceleratorTarget,
+                           // views::View is already a ui::AcceleratorTarget.
                            public ui::SimpleMenuModel::Delegate {
 -  METADATA_HEADER(WorkspaceSwitcher, views::FlexLayoutView)
 +  METADATA_HEADER(WorkspaceSwitcher, views::View)
