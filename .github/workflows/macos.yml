@@ -170,6 +170,7 @@ jobs:
       - name: Start the app with logging
         run: |
           set +e
+          brew install coreutils >/dev/null 2>&1
           sw_vers; uname -m
           hdiutil attach dl/*.dmg -mountpoint /Volumes/hpp -nobrowse -readonly
           cp -R "/Volumes/hpp/Helium++.app" ./app.app
@@ -179,7 +180,7 @@ jobs:
           for flags in "--headless=new" "--headless=new --no-sandbox" "--headless=old"; do
             echo "=== $flags"
             tmp=$(mktemp -d)
-            timeout 90 $bin $flags --no-first-run --user-data-dir=$tmp --enable-logging=stderr --v=1 --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' > out.txt 2> err.txt
+            gtimeout 90 $bin $flags --no-first-run --user-data-dir=$tmp --enable-logging=stderr --v=1 --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' > out.txt 2> err.txt
             echo "exit $?"
             echo "--- stdout"; head -c 600 out.txt
             echo "--- stderr (first 60 lines)"; head -60 err.txt
