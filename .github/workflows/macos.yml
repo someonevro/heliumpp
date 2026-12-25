@@ -183,7 +183,8 @@ jobs:
             gtimeout 90 $bin $flags --no-first-run --user-data-dir=$tmp --enable-logging=stderr --v=1 --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' > out.txt 2> err.txt
             echo "exit $?"
             echo "--- stdout"; head -c 600 out.txt
-            echo "--- stderr (first 60 lines)"; head -60 err.txt
+            echo "--- stderr FATAL/CHECK/ERROR lines"; grep -E "FATAL|CHECK|Check failed|ERROR|Trace|crash|Crash" err.txt | head -30
+            echo "--- stderr (last 25 lines)"; tail -25 err.txt
           done
           echo "=== crash reports"
           ls -l ~/Library/Logs/DiagnosticReports 2>&1 | head
