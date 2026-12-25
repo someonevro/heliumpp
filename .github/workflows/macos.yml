@@ -186,6 +186,12 @@ jobs:
             echo "--- stderr FATAL/CHECK/ERROR lines"; grep -E "FATAL|CHECK|Check failed|ERROR|Trace|crash|Crash" err.txt | head -30
             echo "--- stderr (last 25 lines)"; tail -25 err.txt
           done
+          echo "=== lldb"
+          tmp=$(mktemp -d)
+          sudo DevToolsSecurity -enable >/dev/null 2>&1
+          gtimeout 150 lldb --batch -o "settings set target.process.extra-startup-command QSetLogging:bitmask=LOG_PROCESS" -o "run" -o "bt 25" -o "thread list" -o "quit" -- $bin --headless=new --no-first-run --user-data-dir=$tmp --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' 2>&1 | tail -70
+          echo "=== system log"
+          log show --last 10m --predicate 'process BEGINSWITH "Helium" OR eventMessage CONTAINS "Helium++"' --style compact 2>&1 | grep -iE "crash|trap|fatal|abort|assert|signal|terminated|exception" | head -20
           echo "=== crash reports"
           ls -l ~/Library/Logs/DiagnosticReports 2>&1 | head
           for f in ~/Library/Logs/DiagnosticReports/*Helium*; do echo "--- $f"; head -c 6000 "$f"; done 2>/dev/null
