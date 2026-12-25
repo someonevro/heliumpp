@@ -186,6 +186,15 @@ jobs:
             echo "--- stderr FATAL/CHECK/ERROR lines"; grep -E "FATAL|CHECK|Check failed|ERROR|Trace|crash|Crash" err.txt | head -30
             echo "--- stderr (last 25 lines)"; tail -25 err.txt
           done
+          echo "=== baseline: Helium's own 0.23.4.1 release, same test"
+          curl -sL -o up.dmg https://github.com/imputnet/helium-macos/releases/download/0.23.4.1/helium_0.23.4.1_arm64-macos.dmg
+          hdiutil attach up.dmg -mountpoint /Volumes/up -nobrowse -readonly >/dev/null 2>&1
+          ls /Volumes/up
+          cp -R /Volumes/up/Helium.app ./up.app; hdiutil detach /Volumes/up >/dev/null 2>&1
+          xattr -cr ./up.app
+          tmpu=$(mktemp -d)
+          gtimeout 90 ./up.app/Contents/MacOS/Helium --headless=new --no-first-run --user-data-dir=$tmpu --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' > outu.txt 2> erru.txt
+          echo "upstream exit $?"; head -c 300 outu.txt; tail -3 erru.txt | cut -c1-200
           echo "=== lldb"
           tmp=$(mktemp -d)
           sudo DevToolsSecurity -enable >/dev/null 2>&1
