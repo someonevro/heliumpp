@@ -4,7 +4,7 @@
    return base::MakeRefCounted<base::RefCountedString>(std::move(data));
  }
  
-+bool ShouldHandleSharedRequest(const WebUIDataSourceImpl* source,
++bool ShouldHandleSharedRequest(WebUIDataSourceImpl* source,
 +                               const std::string& path) {
 +  return IsUiFontPath(path) ||
 +         (source->GetOrigin().scheme() == kChromeUIUntrustedScheme &&
