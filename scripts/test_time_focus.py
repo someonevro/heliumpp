@@ -28,7 +28,7 @@ time.sleep(1)
 prof = os.path.join(BUILD, "profile-timefocus"); shutil.rmtree(prof, ignore_errors=True); os.makedirs(prof + "/Default")
 json.dump({"helium": {"completed_onboarding": True, "privacy_mode": "medium"}}, open(prof + "/Default/Preferences", "w"))
 env = dict(os.environ, DISPLAY=DISP, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
+b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
                       "--disable-gpu", "--no-first-run", "--remote-debugging-port=%d" % PORT,
                       "http://127.0.0.1:%d/" % WEB], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 fails = 0
@@ -80,7 +80,7 @@ def recorded(mode):  # seconds stored on disk after ~40 s on the page (written a
     time.sleep(1)
     shutil.rmtree(prof, ignore_errors=True); os.makedirs(prof + "/Default")
     json.dump({"helium": {"completed_onboarding": True, "privacy_mode": mode}}, open(prof + "/Default/Preferences", "w"))
-    br = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
+    br = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
                            "--disable-gpu", "--no-first-run", "http://127.0.0.1:%d/" % WEB], env=env,
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(42); br.terminate(); br.wait(30); xv.terminate(); xv.wait()

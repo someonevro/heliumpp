@@ -24,7 +24,7 @@ os.makedirs(prof + "/Default"); os.makedirs(dl)
 json.dump({"download": {"default_directory": dl, "prompt_for_download": False, "directory_upgrade": True}},
           open(prof + "/Default/Preferences", "w"))
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-p = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+p = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
                       "--disable-gpu", "--enable-logging=stderr", "--helium-isolated-tabs=" + base + "/ISODLMARKER4417", base + "/NORMDLMARKER9902"],
                      env=env, stdout=subprocess.DEVNULL, stderr=open(BUILD + "/test-isodl.log", "w"))
 time.sleep(14); p.terminate()

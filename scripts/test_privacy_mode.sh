@@ -5,7 +5,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; b="$root/build"
 export XDG_CONFIG_HOME="$b/xdg/config" XDG_CACHE_HOME="$b/xdg/cache"
 run() {  # profile [extra args]
   local d="$b/pm-$1"; shift
-  timeout 90 "$b/src/out/Default/helium" --headless=new --user-data-dir="$d" --no-first-run "$@" --dump-dom about:blank >/dev/null 2>&1
+  timeout 90 "${HELIUM_BIN:-$b/src/out/Default/helium}" --headless=new --user-data-dir="$d" --no-first-run "$@" --dump-dom about:blank >/dev/null 2>&1
 }
 check() {  # profile expected-json (subset of values)
   python3 -I - "$b/pm-$1/Default/Preferences" "$1" "$2" <<'PY'

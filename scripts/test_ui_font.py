@@ -37,7 +37,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 prof = os.path.join(BUILD, "profile-uifont"); shutil.rmtree(prof, ignore_errors=True); os.makedirs(prof + "/Default")
 json.dump({"helium": {"completed_onboarding": True}}, open(prof + "/Default/Preferences", "w"))
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
                       "--disable-gpu", "--remote-debugging-port=%d" % PORT, "about:blank"],
                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 fails = 0

@@ -19,7 +19,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = "http://127.0.0.1:%d" % port
 prof = os.path.join(BUILD, "profile-isodisk"); shutil.rmtree(prof, ignore_errors=True)
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-cmd = [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
+cmd = [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
        "--helium-isolated-tabs=" + base + "/ISOLATEDMARKER7731", base + "/NORMALMARKER5512"]
 cmd = cmd[:-1] + [base + "/NORMALMARKER5512"]
 p = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

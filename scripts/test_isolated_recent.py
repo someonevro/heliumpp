@@ -24,7 +24,7 @@ base = "http://127.0.0.1:%d" % srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 prof = os.path.join(BUILD, "profile-isorecent"); shutil.rmtree(prof, ignore_errors=True)
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-cmd = [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
+cmd = [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
        "--disable-popup-blocking", "--helium-isolated-tabs=" + base + "/open/ISOLCLOSED4417", base + "/open/NORMCLOSED9921"]
 cmd = cmd[:-1] + [base + "/open/NORMCLOSED9921"]
 p = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

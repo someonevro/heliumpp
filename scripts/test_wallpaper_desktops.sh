@@ -24,7 +24,7 @@ case_run() {  # name desktop expected [VAR=value ...] -> browser in fake home $t
   mkdir -p "$h/config"
   env "$@" HOME="$h" PATH="$t/bin:$PATH" XDG_CURRENT_DESKTOP="$desktop" XDG_CONFIG_HOME="$h/config" \
     XDG_DATA_HOME="$h/data" XDG_DATA_DIRS="$h/sys" XDG_STATE_HOME="$h/state" XDG_CACHE_HOME="$h/cache" \
-    "$b/src/out/Default/helium" --headless=new --no-sandbox --disable-gpu --no-first-run \
+    "${HELIUM_BIN:-$b/src/out/Default/helium}" --headless=new --no-sandbox --disable-gpu --no-first-run \
     --user-data-dir="$h/profile" about:blank >/dev/null 2>&1 & local pid=$!
   sleep 7; kill -TERM $pid; wait $pid || true
   got=$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])).get("browser",{}).get("theme",{}).get("user_color2"); print("none" if c is None else "#%06x" % (c & 0xFFFFFF))' "$h/profile/Default/Preferences")

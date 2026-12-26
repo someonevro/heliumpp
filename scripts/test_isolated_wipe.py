@@ -30,7 +30,7 @@ def run(close_x):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     prof = os.path.join(BUILD, "profile-isowipe"); shutil.rmtree(prof, ignore_errors=True)
     env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-    cmd = [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+    cmd = [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
            "--disable-gpu", "--helium-isolated-tabs=fixed@" + base + "/set?id=X",
            "--helium-isolated-tabs-late=fixed@" + base + "/read?id=Y", base + "/read?id=N"]
     if close_x:

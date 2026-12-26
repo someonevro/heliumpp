@@ -20,7 +20,7 @@ json.dump({"profile": {"last_active_profiles": ["Default", "Profile 1"],
                        "info_cache": {"Default": {"name": "A"}, "Profile 1": {"name": "B"}}},
            "performance_tuning": {"high_efficiency_mode": {"state": 0}}}, open(os.path.join(d, "Local State"), "w"))
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + d, "--headless=new", "--no-sandbox",
+b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + d, "--headless=new", "--no-sandbox",
                       "--disable-gpu", "--remote-debugging-port=%d" % PORT],
                      env=env, stdout=subprocess.DEVNULL, stderr=open(BUILD + "/test-two.log", "w"))
 results = []

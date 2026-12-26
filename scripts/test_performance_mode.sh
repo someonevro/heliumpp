@@ -4,7 +4,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; b="$root/build"
 prof="$b/profile-perftest"; rm -rf "$prof"
-run() { XDG_CONFIG_HOME="$b/xdg/config" XDG_CACHE_HOME="$b/xdg/cache" timeout 60 "$b/src/out/Default/helium" --user-data-dir="$prof" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=3000 --screenshot=/dev/null "$@" about:blank >/dev/null 2>&1 || true; }
+run() { XDG_CONFIG_HOME="$b/xdg/config" XDG_CACHE_HOME="$b/xdg/cache" timeout 60 "${HELIUM_BIN:-$b/src/out/Default/helium}" --user-data-dir="$prof" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=3000 --screenshot=/dev/null "$@" about:blank >/dev/null 2>&1 || true; }
 read_prefs() { python3 -I - "$prof/Local State" <<'P'
 import json,sys
 d=json.load(open(sys.argv[1])).get('performance_tuning',{})

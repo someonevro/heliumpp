@@ -67,7 +67,7 @@ prof = os.path.join(BUILD, "profile-isotest"); shutil.rmtree(prof, ignore_errors
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
 iso = ",".join([base + "/set?id=A&c=A", base + "/slow?id=B&wait=4", base + "/slow?id=C&wait=6",
                 base + "/open?id=O&c=O", base + "/perm?id=PI"])
-cmd = [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+cmd = [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
        "--disable-gpu", "--disable-popup-blocking", "--helium-isolated-tabs=" + iso, base + "/set?id=N&c=N"]
 p = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=open(BUILD + "/isotest.log", "w"))
 time.sleep(40); p.terminate()

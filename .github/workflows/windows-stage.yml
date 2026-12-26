@@ -130,3 +130,17 @@ jobs:
           path: C:\heliumpp-out\*
           if-no-files-found: error
           compression-level: 0
+      # After the upload, so a build that fails here can still be downloaded and examined.
+      - name: Smoke-test the portable build
+        if: steps.package.outputs.packaged == 'true'
+        run: |
+          $zip = (Get-ChildItem C:\heliumpp-out\*-windows.zip)[0].FullName
+          7z x $zip -oC:\smoke -y | Select-Object -Last 2
+          $exe = (Get-ChildItem C:\smoke -Recurse -Filter chrome.exe)[0].FullName
+          $p = Start-Process $exe -PassThru -RedirectStandardOutput C:\smoke\out.txt -RedirectStandardError C:\smoke\err.txt -ArgumentList '--headless=new --no-first-run --user-data-dir=C:\smoke\profile --dump-dom "data:text/html,<p>heliumpp-ok</p>"'
+          $null = $p.Handle  # keeps ExitCode readable after the process ends
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Browser did not finish within 120 s' }
+          Get-Content C:\smoke\err.txt -Tail 20
+          if ($p.ExitCode -ne 0) { throw "Browser exited with code $($p.ExitCode)" }
+          if (-not (Select-String -Path C:\smoke\out.txt -Pattern 'heliumpp-ok' -Quiet)) { throw 'Page text missing from the output' }
+          'smoke test passed'

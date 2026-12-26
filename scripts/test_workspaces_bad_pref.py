@@ -22,7 +22,7 @@ json.dump({"helium": {"completed_onboarding": True, "privacy_mode": "medium",
                       "workspaces": workspaces, "workspaces_active": "nope"}},
           open(prof + "/Default/Preferences", "w"))
 env = dict(os.environ, DISPLAY=DISP, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
+b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--ozone-platform=x11", "--no-sandbox",
                       "--disable-gpu", "--no-first-run", "--remote-debugging-port=%d" % PORT, "about:blank"],
                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 fails = 0

@@ -69,7 +69,7 @@ with open(prof + "/Default/Preferences", "w") as f:
 xvfb = subprocess.Popen(['Xvfb', DISP, '-screen', '0', '1200x800x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 env = dict(os.environ, DISPLAY=DISP, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-p = subprocess.Popen((["gdb", "-batch", "-ex", "set follow-fork-mode parent", "-ex", "run", "-ex", "bt 30", "--args"] if os.environ.get("GDB") else []) + [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--ozone-platform=x11",
+p = subprocess.Popen((["gdb", "-batch", "-ex", "set follow-fork-mode parent", "-ex", "run", "-ex", "bt 30", "--args"] if os.environ.get("GDB") else []) + [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--ozone-platform=x11",
                       "--no-sandbox", "--disable-gpu", "--no-first-run", "--force-device-scale-factor=1",
                       "--window-size=1200,800", "--window-position=0,0", "--remote-debugging-port=%d" % PORT,
                       f"--host-resolver-rules=MAP * 127.0.0.1:{HTTP}", "about:blank"],

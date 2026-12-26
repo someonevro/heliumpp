@@ -14,7 +14,7 @@ from cdp import WS  # noqa: E402
 prof = os.path.join(BUILD, "profile-perftoggle")
 shutil.rmtree(prof, ignore_errors=True); os.makedirs(prof)
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-p = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+p = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
                       "--disable-gpu", "--remote-debugging-port=%d" % PORT, "about:blank"],
                      env=env, stdout=subprocess.DEVNULL, stderr=open(BUILD + "/test-perftoggle.log", "w"))
 results = []

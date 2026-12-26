@@ -33,7 +33,7 @@ env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUI
 iso = ",".join(["about:blank|%s/set?id=BL" % base,
                 "chrome://version|%s/set?id=CV" % base,
                 "chrome://new-tab-page|%s/set?id=DT" % base])
-cmd = [BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
+cmd = [os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox", "--disable-gpu",
        "--helium-isolated-tabs=" + iso, base + "/wait?id=NORMAL"]
 p = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(30); p.terminate()

@@ -22,7 +22,7 @@ for order in (["Default", "Profile 1"], ["Profile 1", "Default"], ["Profile 1"])
               open(os.path.join(d, "Local State"), "w"))
     env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
     extra = ["--profile-directory=Profile 1"] if order == ["Profile 1"] else []
-    b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + d, "--headless=new", *extra,
+    b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + d, "--headless=new", *extra,
                           "--no-sandbox", "--disable-gpu", "about:blank"],
                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(8); b.terminate(); b.wait(30)
@@ -34,7 +34,7 @@ for order in (["Default", "Profile 1"], ["Profile 1", "Default"], ["Profile 1"])
 
 def run(d, profile, *args):
     env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-    b = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + d, "--headless=new",
+    b = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + d, "--headless=new",
                           "--profile-directory=" + profile, *args, "--no-sandbox", "--disable-gpu", "about:blank"],
                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(8); b.terminate(); b.wait(30)

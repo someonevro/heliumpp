@@ -35,7 +35,7 @@ xvfb = subprocess.Popen(["Xvfb", DISP, "-screen", "0", "1400x900x24", "-nolisten
 time.sleep(1)
 env = {**os.environ, "DISPLAY": DISP, "XDG_CONFIG_HOME": f"{BUILD}/xdg/config", "XDG_CACHE_HOME": f"{BUILD}/xdg/cache"}
 env.pop("WAYLAND_DISPLAY", None)
-br = subprocess.Popen([f"{BUILD}/src/out/Default/helium", "--ozone-platform=x11", f"--user-data-dir={prof}",
+br = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--ozone-platform=x11", f"--user-data-dir={prof}",
                        "--no-first-run", f"--remote-debugging-port={PORT}", "--window-size=1200,800",
                        # Nothing leaves the machine (the search check would reach the real engine).
                        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", f"--match-wallpaper={wall}",

@@ -88,7 +88,7 @@ with open(prof + "/Default/Preferences", "w") as f:  # plain-http login page: HT
 xvfb = subprocess.Popen(['Xvfb', DISP, '-screen', '0', '1200x800x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 env = dict(os.environ, DISPLAY=DISP, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-p = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--ozone-platform=x11",
+p = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--ozone-platform=x11",
                       "--no-sandbox", "--disable-gpu", "--no-first-run", "--force-device-scale-factor=1",
                       "--window-size=1200,800", "--window-position=0,0", "--remote-debugging-port=%d" % PORT,
                       "--ignore-certificate-errors",

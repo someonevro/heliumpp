@@ -100,3 +100,66 @@
  }
  
  body {
+--- a/content/browser/webui/shared_resources_data_source.cc
++++ b/content/browser/webui/shared_resources_data_source.cc
+@@ -137,18 +137,28 @@
+   return base::MakeRefCounted<base::RefCountedString>(std::move(data));
+ }
+ 
++bool ShouldHandleSharedRequest(const WebUIDataSourceImpl* source,
++                               const std::string& path) {
++  return IsUiFontPath(path) ||
++         (source->GetOrigin().scheme() == kChromeUIUntrustedScheme &&
++          ShouldHandleUntrustedCssJsRequest(source, path));
++}
++
++void HandleSharedRequest(const WebUIDataSourceImpl* source,
++                         const std::string& path,
++                         WebUIDataSource::GotDataCallback callback) {
++  if (!IsUiFontPath(path)) {
++    HandleUntrustedCssJsRequest(source, path, std::move(callback));
++    return;
++  }
++  base::ThreadPool::PostTaskAndReplyWithResult(
++      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
++      base::BindOnce(&ReadUiFont, path), std::move(callback));
++}
++
+ }  // namespace
+ 
+ void PopulateSharedResourcesDataSource(WebUIDataSourceImpl* source) {
+-  source->SetRequestFilter(
+-      base::BindRepeating(&IsUiFontPath),
+-      base::BindRepeating([](const std::string& path,
+-                             WebUIDataSource::GotDataCallback callback) {
+-        base::ThreadPool::PostTaskAndReplyWithResult(
+-            FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+-            base::BindOnce(&ReadUiFont, path), std::move(callback));
+-      }));
+-
+   source->OverrideContentSecurityPolicy(
+       network::mojom::CSPDirectiveName::WorkerSrc, "worker-src blob: 'self';");
+ 
+@@ -168,15 +178,13 @@
+   AddResources(GetContentResourceIds(), kContentResources, source);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+-  if (source->GetOrigin().scheme() == kChromeUIUntrustedScheme) {
+-    // base::Unretained(source) is safe because `source` owns the request filter
+-    // callbacks and only invokes them from `source->StartDataRequest()`.
+-    source->SetRequestFilter(
+-        base::BindRepeating(&ShouldHandleUntrustedCssJsRequest,
+-                            base::Unretained(source)),
+-        base::BindRepeating(&HandleUntrustedCssJsRequest,
+-                            base::Unretained(source)));
+-  }
++  // A source accepts only one request filter, so the font and the untrusted
++  // .css.js rewrite share it. base::Unretained(source) is safe because `source`
++  // owns the request filter callbacks and only invokes them from
++  // `source->StartDataRequest()`.
++  source->SetRequestFilter(
++      base::BindRepeating(&ShouldHandleSharedRequest, base::Unretained(source)),
++      base::BindRepeating(&HandleSharedRequest, base::Unretained(source)));
+ }
+ 
+ }  // namespace content

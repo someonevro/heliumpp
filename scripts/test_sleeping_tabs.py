@@ -21,7 +21,7 @@ with open(prof + "/Default/Preferences", "w") as f:
 with open(prof + "/Local State", "w") as f:  # chrome://discards is a debug page, off by default
     json.dump({"internal_only_uis_enabled": True}, f)
 env = dict(os.environ, XDG_CONFIG_HOME=BUILD + "/xdg/config", XDG_CACHE_HOME=BUILD + "/xdg/cache")
-p = subprocess.Popen([BUILD + "/src/out/Default/helium", "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
+p = subprocess.Popen([os.environ.get("HELIUM_BIN", BUILD + "/src/out/Default/helium"), "--user-data-dir=" + prof, "--headless=new", "--no-sandbox",
                       "--disable-gpu", "--remote-debugging-port=%d" % PORT, "about:blank"],
                      env=env, stdout=subprocess.DEVNULL, stderr=open(BUILD + "/test-sleeping.log", "w"))
 note = None

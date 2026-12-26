@@ -34,7 +34,7 @@ run() { # name, expect "replaced"|"unchanged"
   echo old > "$t/target"; before="$(sha256sum "$t/target" | cut -d' ' -f1)"
   sign "$t/www/$IMG" "http://127.0.0.1:$port" >/dev/null
   [ -z "${MUTATE:-}" ] || eval "$MUTATE"
-  XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "$root/build/src/out/Default/helium" \
+  XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "${HELIUM_BIN:-$root/build/src/out/Default/helium}" \
     --user-data-dir="$t/profile" --headless=new --no-first-run --no-sandbox --disable-gpu --remote-debugging-port=9333 \
     --helium-update-url="http://127.0.0.1:$port/latest.json" --helium-update-target="$t/target" about:blank >/dev/null 2>&1 & bpid=$!
   sleep "${WAIT:-4}"
@@ -57,7 +57,7 @@ IMG=heliumpp-0.0.0.1-x86_64.AppImage MUTATE= run older unchanged
 head -c 40000000 /dev/urandom > "$t/www/heliumpp-9.0.0.2-x86_64.AppImage"
 sign "$t/www/heliumpp-9.0.0.2-x86_64.AppImage" "http://127.0.0.1:$port" >/dev/null
 echo old > "$t/target"
-XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "$root/build/src/out/Default/helium" \
+XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "${HELIUM_BIN:-$root/build/src/out/Default/helium}" \
   --user-data-dir="$t/profile" --headless=new --no-first-run --no-sandbox --disable-gpu --remote-debugging-port=9333 \
   --helium-update-url="http://127.0.0.1:$port/latest.json" --helium-update-target="$t/target" about:blank >/dev/null 2>&1 & bpid=$!
 sleep 4
@@ -73,7 +73,7 @@ grep -q "Updating" "$t/closed1.txt" && grep -q "Nearly up to date" "$t/closed2.t
 head -c 40000000 /dev/urandom > "$t/www/heliumpp-9.0.0.3-x86_64.AppImage"
 sign "$t/www/heliumpp-9.0.0.3-x86_64.AppImage" "http://127.0.0.1:$port" >/dev/null
 echo old > "$t/target"
-XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "$root/build/src/out/Default/helium" \
+XDG_CONFIG_HOME="$root/build/xdg/config" XDG_CACHE_HOME="$root/build/xdg/cache" "${HELIUM_BIN:-$root/build/src/out/Default/helium}" \
   --user-data-dir="$t/profile" --headless=new --no-first-run --no-sandbox --disable-gpu --remote-debugging-port=9333 \
   --helium-update-url="http://127.0.0.1:$port/latest.json" --helium-update-target="$t/target" about:blank >/dev/null 2>&1 & bpid=$!
 sleep 4
