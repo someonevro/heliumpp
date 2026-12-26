@@ -198,7 +198,7 @@ jobs:
           echo "=== lldb"
           tmp=$(mktemp -d)
           sudo DevToolsSecurity -enable >/dev/null 2>&1
-          gtimeout 150 lldb --batch -o "settings set target.process.extra-startup-command QSetLogging:bitmask=LOG_PROCESS" -o "run" -o "bt 25" -o "thread list" -o "quit" -- $bin --headless=new --no-first-run --user-data-dir=$tmp --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' 2>&1 | tail -70
+          gtimeout 150 lldb --batch -o "settings set target.process.extra-startup-command QSetLogging:bitmask=LOG_PROCESS" -o "run" -k "bt 40" -k "register read" -k "image list -o -f Helium++\ Framework" -k "quit" -- $bin --headless=new --no-first-run --user-data-dir=$tmp --dump-dom 'data:text/html,<p id=ok>heliumpp-ok</p>' 2>&1 | grep -v linkd.autoShortcut | tail -150
           echo "=== system log"
           log show --last 10m --predicate 'process BEGINSWITH "Helium" OR eventMessage CONTAINS "Helium++"' --style compact 2>&1 | grep -iE "crash|trap|fatal|abort|assert|signal|terminated|exception" | head -20
           echo "=== crash reports"
