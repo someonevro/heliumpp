@@ -81,7 +81,7 @@ Honest summary of what has been demonstrated, not just coded:
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
-| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; the first 0.23.4.2 (Chromium 159) build compiled but crashed at startup, a rebuild with the fix is pending |
+| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; 0.23.4.2 (Chromium 159) built in run 52012940700 (branch `chromium-159`) and passes the startup smoke test on the CI Mac; the sidebar and first-run setup have not been tested there on this version |
 | Android, iOS | **Not started** |
 | DRM (Widevine) | **Not tested** |
 
