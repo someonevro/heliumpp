@@ -77,7 +77,7 @@ Honest summary of what has been demonstrated, not just coded:
 | Area | State |
 | --- | --- |
 | Linux build (Chromium 159.0.8154.112, branch `chromium-159`) | Compiles on Helium 0.23.4, but the 0.23.4.2 build crashes at startup; the fix is in the patch series and has not been rebuilt or tested on Linux yet. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
-| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build from run 51564669420 (branch `chromium-159`) contains a startup crash found afterwards: do not use it, a rebuild with the fix is pending |
+| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build from run 52007470452 (branch `chromium-159`) starts and loads a page on the CI Windows machine (headless); not tried on a real PC yet. Do not use the earlier run 51564669420, it crashes at startup |
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
