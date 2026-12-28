@@ -8,6 +8,14 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="$root/build/${SRC:-src159/src}/out/Default"; rel="$root/build/release"; tools="$root/build/tools"
 pkg="$root/research/helium-linux-159/package"
 ver="$("$out/helium" --version | grep -oE '[0-9]+(\.[0-9]+){3}' | head -1)"
+# Releases need the full optimizations, and a browser that starts (compiling alone proves neither).
+for flag in is_official_build=true chrome_pgo_phase=2; do
+    grep -qx "$flag" "$out/args.gn" || { echo "not a release build: $flag missing in $out/args.gn" >&2; exit 1; }
+done
+smoke="$(mktemp -d -p "$root/build")"; trap 'rm -rf "$smoke"' EXIT
+XDG_CONFIG_HOME="$smoke/config" XDG_CACHE_HOME="$smoke/cache" timeout 60 "$out/helium" --headless=new --no-first-run \
+    --user-data-dir="$smoke/profile" --dump-dom 'data:text/html,<p>heliumpp-ok</p>' 2>/dev/null | grep -q heliumpp-ok \
+    || { echo "the browser does not start: $out/helium" >&2; exit 1; }
 app="$rel/Helium++.AppDir"; name="heliumpp-$ver-x86_64.AppImage"
 
 mkdir -p "$tools" "$rel"
