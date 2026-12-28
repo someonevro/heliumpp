@@ -76,12 +76,12 @@ Honest summary of what has been demonstrated, not just coded:
 
 | Area | State |
 | --- | --- |
-| Linux build (Chromium 159.0.8154.112, branch `chromium-159`) | Builds and runs on Helium 0.23.4 as 0.23.4.2; the full automated test suite (36 scripts: isolated tabs, ad blocking, privacy levels, updater, sidebar, new tab page, wallpaper colours and more) passes on it. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
-| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build from run 52007470452 (branch `chromium-159`) starts and loads a page on the CI Windows machine (headless); not tried on a real PC yet. Do not use the earlier run 51564669420, it crashes at startup |
+| Linux build (Chromium 159.0.8154.112) | Builds and runs on Helium 0.23.4 as 0.23.4.2; the full automated test suite (36 scripts: isolated tabs, ad blocking, privacy levels, updater, sidebar, new tab page, wallpaper colours and more) passes on it. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
+| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build from run 52007470452 starts and loads a page on the CI Windows machine (headless); not tried on a real PC yet. Do not use the earlier run 51564669420, it crashes at startup |
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
-| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; 0.23.4.2 (Chromium 159) built in run 52012940700 (branch `chromium-159`) and passes the startup smoke test on the CI Mac; the sidebar and first-run setup have not been tested there on this version |
+| macOS (Apple Silicon) | Builds on GitHub Actions (`.github/workflows/macos.yml`); smoke-tested on the CI Mac only; unsigned; 0.23.4.2 (Chromium 159) built in run 52012940700 and passes the startup smoke test on the CI Mac; the sidebar and first-run setup have not been tested there on this version |
 | Android, iOS | **Not started** |
 | DRM (Widevine) | **Not tested** |
 
