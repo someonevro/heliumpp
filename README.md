@@ -21,21 +21,21 @@
 
 ## Download
 
-Latest release: **[Helium++ 0.20.2.6 alpha](https://github.com/someonevro/heliumpp/releases/tag/v0.20.2.6-alpha)**
+Latest release: **[Helium++ 0.23.4.2 alpha](https://github.com/someonevro/heliumpp/releases/tag/v0.23.4.2-alpha)**
 
 | Platform | Download |
 | --- | --- |
-| **Windows** 10/11 x64 | [heliumpp_0.20.2.6_x64-installer.exe](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_x64-installer.exe) or [portable zip](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_x64-windows.zip) |
-| **Linux** x86_64 | [heliumpp-0.20.2.6-x86_64.AppImage](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp-0.20.2.6-x86_64.AppImage) |
-| **macOS** Apple Silicon | [heliumpp_0.20.2.6_arm64-macos.dmg](https://github.com/someonevro/heliumpp/releases/download/v0.20.2.6-alpha/heliumpp_0.20.2.6_arm64-macos.dmg) (unsigned: right-click the app, choose **Open**) |
+| **Windows** 10/11 x64 | [heliumpp_0.23.4.2_x64-installer.exe](https://github.com/someonevro/heliumpp/releases/download/v0.23.4.2-alpha/heliumpp_0.23.4.2_x64-installer.exe) or [portable zip](https://github.com/someonevro/heliumpp/releases/download/v0.23.4.2-alpha/heliumpp_0.23.4.2_x64-windows.zip) |
+| **Linux** x86_64 | [heliumpp-0.23.4.2-x86_64.AppImage](https://github.com/someonevro/heliumpp/releases/download/v0.23.4.2-alpha/heliumpp-0.23.4.2-x86_64.AppImage) |
+| **macOS** Apple Silicon | [heliumpp_0.23.4.2_arm64-macos.dmg](https://github.com/someonevro/heliumpp/releases/download/v0.23.4.2-alpha/heliumpp_0.23.4.2_arm64-macos.dmg) (unsigned: right-click the app, choose **Open**) |
 
 **Windows:** run the installer. It installs for your user only, into `%LOCALAPPDATA%\heliumpp`, and keeps its data apart from Helium. Windows SmartScreen shows a warning because the installer does not have a paid code-signing certificate yet (this says nothing about the file being unsafe): click **More info**, then **Run anyway**. It does not update itself yet; download new versions from this page. Windows builds are made on GitHub Actions and have not been run on a real Windows PC by the developer; if something does not work, please [open an issue](https://github.com/someonevro/heliumpp/issues).
 
 **Linux:**
 
 ```bash
-chmod +x heliumpp-0.20.2.6-x86_64.AppImage
-./heliumpp-0.20.2.6-x86_64.AppImage
+chmod +x heliumpp-0.23.4.2-x86_64.AppImage
+./heliumpp-0.23.4.2-x86_64.AppImage
 ```
 
 > **Data warning for 0.19.4.1 (withdrawn).** Version 0.19.4.1 used real Helium's profile folder (`~/.config/net.imput.helium`). If you also use Helium, it could change Helium's settings: the "High" privacy mode makes cookies and site data get deleted whenever the browser closes, and that setting stays in Helium. From 0.19.4.2 on, Helium++ uses its own folder (`~/.config/heliumpp`) and never touches Helium's data. If you ran 0.19.4.1 next to Helium: back up `~/.config/net.imput.helium`, then in Helium check Settings > Privacy and security > Site settings > Additional content settings > On-device site data, third-party cookies, site permissions and the theme.
@@ -76,8 +76,8 @@ Honest summary of what has been demonstrated, not just coded:
 
 | Area | State |
 | --- | --- |
-| Linux build (Chromium 159.0.8154.112) | Builds and runs on Helium 0.23.4 as 0.23.4.2; the full automated test suite (36 scripts: isolated tabs, ad blocking, privacy levels, updater, sidebar, new tab page, wallpaper colours and more) passes on it. The latest release (0.20.2.6) is still Chromium 156, which is no longer supported upstream |
-| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; 0.20.2.6 built in run 48573894951, feedback welcome. The 0.23.4.2 (Chromium 159) build from run 52007470452 starts and loads a page on the CI Windows machine (headless); not tried on a real PC yet. Do not use the earlier run 51564669420, it crashes at startup |
+| Linux build (Chromium 159.0.8154.112) | Builds and runs on Helium 0.23.4 as 0.23.4.2; the full automated test suite (36 scripts: isolated tabs, ad blocking, privacy levels, updater, sidebar, new tab page, wallpaper colours and more) passes on it. Compiled with PGO; released as 0.23.4.2 alpha |
+| Windows x64 build | Compiles and packages on GitHub Actions (`.github/workflows/windows.yml`); installer not code-signed yet; feedback welcome. The 0.23.4.2 (Chromium 159) build from run 52007470452 starts and loads a page on the CI Windows machine (headless); not tried on a real PC yet |
 | Privacy modes, performance mode | Automated tests pass (`scripts/test_privacy_mode.sh`, `scripts/test_performance_mode.sh`) |
 | Isolated tabs | Cookie isolation, popups, permissions, disk traces and wipe-on-close tested headlessly. Downloads blocked and kept off disk (tested); password manager off (not tested); clipboard writes are **not** blocked |
 | Secure DNS onboarding | Implemented; page not yet seen and DoH use not observed |
