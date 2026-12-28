@@ -113,7 +113,7 @@ try:
     # Right click on a row opens the browser's own tab menu (0165); "d" picks Duplicate (real X key: the
     # native menu holds the keyboard, not the page).
     r = ev(f"(r => [r.left + 20, r.top + r.height / 2])({root}.querySelector('.scroll .tab').getBoundingClientRect())")
-    n = len(pages())
+    before = {t["targetId"] for t in pages()}; n = len(before)
     for t in ("mousePressed", "mouseReleased"):
         ws.call("Input.dispatchMouseEvent", {"type": t, "x": r[0], "y": r[1], "button": "right", "clickCount": 1}, s)
     time.sleep(1)
@@ -122,15 +122,15 @@ try:
     xd = xdisplay.Display(DISP); kc = xd.keysym_to_keycode(XK.string_to_keysym("d"))
     xtest.fake_input(xd, X.KeyPress, kc); xtest.fake_input(xd, X.KeyRelease, kc); xd.sync()
     check("right click menu: Duplicate adds a tab", wait(lambda: len(pages()) == n + 1, 5), (n, len(pages())))
-    for t in pages()[n:]:  # back to the earlier tab set for the checks below
-        ws.call("Target.closeTarget", {"targetId": t["targetId"]})
+    for t in pages():  # back to the earlier tab set for the checks below (the target list has no fixed order)
+        if t["targetId"] not in before: ws.call("Target.closeTarget", {"targetId": t["targetId"]})
     wait(lambda: len(pages()) == n)
 
     # Navigate tab "a" to /b with the page itself, then use the sidebar's back / forward / reload.
     a = next(t for t in pages() if t["url"] == U("a"))
     ps = ws.call("Target.attachToTarget", {"targetId": a["targetId"], "flatten": True})["result"]["sessionId"]
     ws.call("Page.navigate", {"url": U("b")}, ps)
-    wait(lambda: active() == "b")
+    check("the navigated tab is the active one", wait(lambda: active() == "b"), active())
     click("[aria-label='Back']")
     check("back button", wait(lambda: active() == "a"), active())
     click("[aria-label='Forward']")

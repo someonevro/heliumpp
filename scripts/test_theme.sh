@@ -15,17 +15,17 @@ Image.new("RGB",(400,300),(200,40,90)).save(f"{b}/wp-vivid.png")   # crimson
 Image.new("RGB",(400,300),(110,110,110)).save(f"{b}/wp-gray.png")
 Image.new("RGB",(400,300),(40,90,200)).save(f"{b}/wp-blue.png")
 PY
-"$b/src/out/Default/chromedriver" --port=9515 > "$b/chromedriver.log" 2>&1 & drv=$!
+"$(dirname "${HELIUM_BIN:-$b/src/out/Default/helium}")/chromedriver" --port=9515 > "$b/chromedriver.log" 2>&1 & drv=$!
 trap 'kill $drv 2>/dev/null' EXIT
 sleep 2
 session() {  # profile [chrome args...]  -> start, wait, quit cleanly so prefs are flushed
   python3 -I - "$b" "$@" <<'PY'
-import json, sys, time, urllib.request
+import json, os, sys, time, urllib.request
 b, profile, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
 def call(m, p, body=None):
     r = urllib.request.Request("http://127.0.0.1:9515" + p, method=m, data=json.dumps(body).encode() if body is not None else None, headers={"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(r, timeout=120))["value"]
-sid = call("POST", "/session", {"capabilities": {"alwaysMatch": {"goog:chromeOptions": {"binary": f"{b}/src/out/Default/helium", "excludeSwitches": ["disable-extensions"],
+sid = call("POST", "/session", {"capabilities": {"alwaysMatch": {"goog:chromeOptions": {"binary": os.environ.get("HELIUM_BIN", f"{b}/src/out/Default/helium"), "excludeSwitches": ["disable-extensions"],
     "args": ["--headless=new", f"--user-data-dir={b}/{profile}", "--no-first-run", *extra]}}}})["sessionId"]
 time.sleep(6)
 call("DELETE", f"/session/{sid}")

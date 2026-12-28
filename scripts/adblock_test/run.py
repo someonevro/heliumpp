@@ -14,7 +14,7 @@ profile, wait, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
 hosts = ['pagead2.googlesyndication.com', 'securepubads.g.doubleclick.net', 'www.google-analytics.com', 'connect.facebook.net', 'static.ads-twitter.com', 'cdn.taboola.com', 'sb.scorecardresearch.com', 'c.amazon-adsystem.com', 'ads.pubmatic.com', 'widget.criteo.com', 'control.example']
 rules = ", ".join(f"MAP {h} 127.0.0.1" for h in hosts)
 caps = {"capabilities": {"alwaysMatch": {"goog:chromeOptions": {
-    "binary": f"{root}/build/src/out/Default/helium",
+    "binary": os.environ.get("HELIUM_BIN", f"{root}/build/src/out/Default/helium"),
     "excludeSwitches": [] if "--disable-extensions" in extra else ["disable-extensions"],
     "args": ["--headless=new", f"--user-data-dir={profile}", "--no-first-run", f"--host-resolver-rules={rules}", *extra]}}}}
 sid = call("POST", "/session", caps)["sessionId"]

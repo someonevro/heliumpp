@@ -6,7 +6,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; b="$root/build"
 export XDG_CONFIG_HOME="$b/xdg/config" XDG_CACHE_HOME="$b/xdg/cache"
 : > "$b/adtest.log"; [ -n "${KEEP:-}" ] || rm -rf "$b/ab-def"
 python3 -I "$root/scripts/adblock_test/server.py" 8765 "$b/adtest.log" & srv=$!
-"$b/src/out/Default/chromedriver" --port=9515 > "$b/chromedriver.log" 2>&1 & drv=$!
+"$(dirname "${HELIUM_BIN:-$b/src/out/Default/helium}")/chromedriver" --port=9515 > "$b/chromedriver.log" 2>&1 & drv=$!
 trap 'kill $srv $drv 2>/dev/null' EXIT
 sleep 2
 res=$(python3 -I "$root/scripts/adblock_test/run.py" "$b/ab-def" "${WARMUP:-25}")
