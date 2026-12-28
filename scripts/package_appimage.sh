@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Package build/src/out/Default into build/release/heliumpp-<version>-x86_64.AppImage.
+# Package build/src159/src/out/Default (SRC=... for another tree under build/) into build/release/heliumpp-<version>-x86_64.AppImage.
 # Everything stays under build/. Needs docker (squashfs-tools image) and network once (appimagetool).
-# Layout and AppRun are reused from research/helium-linux/package. No zsync update info yet
+# Layout and AppRun are reused from research/helium-linux-159/package. No zsync update info yet
 # (upstream's points at Helium's GitHub; ours needs a host first).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-out="$root/build/src/out/Default"; rel="$root/build/release"; tools="$root/build/tools"
-pkg="$root/research/helium-linux/package"
+out="$root/build/${SRC:-src159/src}/out/Default"; rel="$root/build/release"; tools="$root/build/tools"
+pkg="$root/research/helium-linux-159/package"
 ver="$("$out/helium" --version | grep -oE '[0-9]+(\.[0-9]+){3}' | head -1)"
 app="$rel/Helium++.AppDir"; name="heliumpp-$ver-x86_64.AppImage"
 
@@ -32,6 +32,7 @@ for f in helium chrome_100_percent.pak chrome_200_percent.pak helium_crashpad_ha
     cp "$out/$f" "$app/opt/helium/"
 done
 cp "$out"/locales/*.pak "$app/opt/helium/locales/"
+cp -r "$out/hyphen-data" "$app/opt/helium/"  # CSS hyphenation dictionaries
 mkdir -p "$app/opt/helium/fonts"; cp "$out"/fonts/* "$app/opt/helium/fonts/"
 find "$app/opt/helium" -type f -exec file {} + | awk -F: '/ELF/ {print $1}' | xargs strip --strip-unneeded
 # Own desktop id/icon (heliumpp, matches GetDesktopName in 0066) so desktops never mix us up with real Helium.
